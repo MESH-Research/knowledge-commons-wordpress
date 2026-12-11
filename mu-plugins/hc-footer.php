@@ -26,21 +26,13 @@ function hcommons_wp_footer() {
 		return in_array( (string) get_current_blog_id(), $society_blog_ids, true );
 	};
 
+	// Sites on the STEMEd+ network carry their own footer and do not show this one.
 	if ( class_exists( 'Humanities_Commons' )
 		&& ! empty( Humanities_Commons::$society_id )
+		&& 'stemedplus' !== Humanities_Commons::$society_id
 		&& ! $is_society_blog()
 	) {
-		$main_site_domain = Humanities_Commons::$main_site->domain;
-		$society_id       = Humanities_Commons::$society_id;
-		$root_url         = 'https://' . $main_site_domain;
-
-		$society_url = sprintf(
-			'https://%s%s',
-			( 'hc' === $society_id ) ? '' : $society_id . '.',
-			$main_site_domain
-		);
-
-		$theme      = wp_get_theme();
+		$theme = wp_get_theme();
 
 		// 'background-color: white',
         // 'color: black',
