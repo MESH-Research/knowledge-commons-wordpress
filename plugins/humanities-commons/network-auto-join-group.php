@@ -60,6 +60,13 @@ class Hcommons_Auto_Join_Group {
 	private $env;
 
 	/**
+	 * Member types noted but not yet acted on, as user id => society id => true.
+	 *
+	 * @var array
+	 */
+	private $pending = array();
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Hcommons_Auto_Join_Env $env Environment.
@@ -103,5 +110,43 @@ class Hcommons_Auto_Join_Group {
 		$this->env->record_auto_added( $user_id, $group_id );
 
 		return self::ADDED;
+	}
+
+	/**
+	 * Remember that a network's member type was newly added to a person.
+	 *
+	 * @param int    $user_id    User id.
+	 * @param string $society_id Society (member type) id.
+	 */
+	public function note_type_added( int $user_id, string $society_id ): void {
+		if ( '' === $society_id ) {
+			return;
+		}
+		$this->pending[ $user_id ][ $society_id ] = true;
+	}
+
+	/**
+	 * Act on everything remembered for a user, then forget it. Never throws.
+	 *
+	 * @param int $user_id User id, or 0 for everyone.
+	 */
+	public function flush_pending( int $user_id = 0 ): void {
+		$user_ids = $user_id > 0 ? array( $user_id ) : array_keys( $this->pending );
+
+		foreach ( $user_ids as $id ) {
+			$societies = $this->pending[ $id ] ?? array();
+			unset( $this->pending[ $id ] );
+
+			foreach ( array_keys( $societies ) as $society_id ) {
+				try {
+					$group_id = $this->env->get_group_id( $this->env->network_id_for_society( (string) $society_id ) );
+					if ( $group_id > 0 ) {
+						$this->add_user( (int) $id, $group_id, true );
+					}
+				} catch ( \Throwable $e ) {
+					$this->env->log( $e->getMessage() );
+				}
+			}
+		}
 	}
 }

@@ -149,7 +149,73 @@ class NetworkAutoJoinGroupTest extends TestCase {
 			'society' => 'stemedplus',
 			'slug'    => 'stemedplus-group',
 		);
+		$this->env->networks  = array(
+			'stemedplus' => 5,
+			'mla'        => 3,
+		);
+		$this->env->group_ids = array( 5 => 7 );
 		$this->service        = new Hcommons_Auto_Join_Group( $this->env );
+	}
+
+	public function test_new_network_member_joins_the_network_group() {
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->service->flush_pending( 42 );
+		$this->assertContains( 42, $this->env->members[7] );
+	}
+
+	public function test_nothing_happens_until_flushed() {
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->assertEmpty( $this->env->members[7] ?? array() );
+	}
+
+	public function test_network_without_a_group_adds_nobody() {
+		$this->service->note_type_added( 42, 'mla' );
+		$this->service->flush_pending( 42 );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+	}
+
+	public function test_unknown_member_type_is_ignored() {
+		$this->service->note_type_added( 42, 'not-a-network' );
+		$this->service->flush_pending( 42 );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+	}
+
+	public function test_two_networks_gained_at_once_join_both_groups() {
+		$this->env->groups[9]    = array(
+			'society' => 'mla',
+			'slug'    => 'mla-all',
+		);
+		$this->env->group_ids[3] = 9;
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->service->note_type_added( 42, 'mla' );
+		$this->service->flush_pending( 42 );
+		$this->assertContains( 42, $this->env->members[7] );
+		$this->assertContains( 42, $this->env->members[9] );
+	}
+
+	public function test_flush_for_one_person_leaves_others_pending() {
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->service->note_type_added( 43, 'stemedplus' );
+		$this->service->flush_pending( 42 );
+		$this->assertSame( array( 42 ), $this->env->members[7] );
+		$this->service->flush_pending();
+		$this->assertSame( array( 42, 43 ), $this->env->members[7] );
+	}
+
+	public function test_flushing_twice_does_not_act_twice() {
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->service->flush_pending( 42 );
+		$this->env->members[7] = array();
+		$this->env->auto_added = array();
+		$this->service->flush_pending( 42 );
+		$this->assertSame( array(), $this->env->members[7] );
+	}
+
+	public function test_a_failure_while_adding_does_not_escape() {
+		$this->env->join_throws = true;
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->service->flush_pending( 42 ); // Must not throw.
+		$this->assertEmpty( $this->env->members[7] ?? array() );
 	}
 
 	public function test_new_person_is_added_to_the_group() {
