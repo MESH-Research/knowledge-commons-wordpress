@@ -30,6 +30,9 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 	public array $join_throws_for = array();
 	public bool $ready          = true;
 	public array $pending       = array();
+	public int $seconds_per_join = 0;
+	public array $bulk_open     = array();
+	public array $states_at_join = array();
 
 	public function network_id_for_society( string $society_id ): int {
 		return (int) ( $this->networks[ $society_id ] ?? 0 );
@@ -88,6 +91,13 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 			return false;
 		}
 		$this->members[ $group_id ][] = $user_id;
+		$this->time                  += $this->seconds_per_join;
+		$this->states_at_join[]       = array_map(
+			function ( $status ) {
+				return $status['state'] ?? '';
+			},
+			$this->status
+		);
 		if ( $welcome ) {
 			$this->welcomed[] = "$user_id:$group_id";
 		}
@@ -157,6 +167,14 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 
 	public function clear_pending_societies( int $user_id ): void {
 		unset( $this->pending[ $user_id ] );
+	}
+
+	public function begin_bulk( int $group_id ): void {
+		$this->bulk_open[ $group_id ] = true;
+	}
+
+	public function end_bulk( int $group_id ): void {
+		unset( $this->bulk_open[ $group_id ] );
 	}
 }
 
@@ -396,7 +414,8 @@ class NetworkAutoJoinGroupTest extends TestCase {
 	public function test_bulk_add_adds_every_current_network_member() {
 		$this->env->type_holders['stemedplus'] = array( 1, 2, 3 );
 		$this->env->type_holders['mla']        = array( 4 );
-		$status                                = $this->service->run_backfill( 5 );
+		$this->service->queue_backfill( 5 );
+		$status = $this->service->run_backfill( 5 );
 		$this->assertSame( array( 1, 2, 3 ), $this->env->members[7] );
 		$this->assertSame( 'finished', $status['state'] );
 		$this->assertSame( 3, $status['total'] );
@@ -410,7 +429,8 @@ class NetworkAutoJoinGroupTest extends TestCase {
 		$this->env->members[7]                 = array( 1 );
 		$this->env->banned[7]                  = array( 2 );
 		$this->env->auto_added[3]              = array( 7 );
-		$status                                = $this->service->run_backfill( 5 );
+		$this->service->queue_backfill( 5 );
+		$status = $this->service->run_backfill( 5 );
 		$this->assertSame( array( 1, 4 ), $this->env->members[7] );
 		$this->assertSame( 1, $status['added'] );
 		$this->assertSame( 4, $status['processed'] );
@@ -418,22 +438,28 @@ class NetworkAutoJoinGroupTest extends TestCase {
 
 	public function test_bulk_add_does_not_send_welcome_emails() {
 		$this->env->type_holders['stemedplus'] = array( 1, 2 );
+		$this->service->queue_backfill( 5 );
 		$this->service->run_backfill( 5 );
 		$this->assertSame( array(), $this->env->welcomed );
 	}
 
 	public function test_running_the_bulk_add_twice_adds_nobody_twice() {
 		$this->env->type_holders['stemedplus'] = array( 1, 2 );
+		$this->service->queue_backfill( 5 );
 		$this->service->run_backfill( 5 );
+		$this->assertTrue( $this->service->queue_backfill( 5 ) );
 		$status = $this->service->run_backfill( 5 );
 		$this->assertSame( array( 1, 2 ), $this->env->members[7] );
 		$this->assertSame( 0, $status['added'] );
+		$this->assertSame( 2, $status['processed'] );
+		$this->assertSame( 'finished', $status['state'] );
 	}
 
 	public function test_bulk_add_carries_on_past_a_person_who_fails() {
 		$this->env->type_holders['stemedplus'] = array( 1, 2 );
 		$this->env->join_throws_for            = array( 1 );
-		$status                                = $this->service->run_backfill( 5 );
+		$this->service->queue_backfill( 5 );
+		$status = $this->service->run_backfill( 5 );
 		$this->assertSame( array( 2 ), $this->env->members[7] );
 		$this->assertSame( 2, $status['processed'] );
 	}
@@ -514,5 +540,86 @@ class NetworkAutoJoinGroupTest extends TestCase {
 		$this->env->pending[42]  = array( 'not-a-network' );
 		$this->service->resume_pending( 42 );
 		$this->assertSame( array(), array_filter( $this->env->members ) );
+	}
+
+	public function test_bulk_add_shows_as_running_while_it_works() {
+		$this->env->type_holders['stemedplus'] = array( 1, 2 );
+		$this->service->queue_backfill( 5 );
+		$this->service->run_backfill( 5 );
+		$this->assertSame( 'running', $this->env->states_at_join[0][5] );
+	}
+
+	public function test_bulk_add_that_runs_out_of_time_continues_later() {
+		$ids                                   = range( 1, 450 );
+		$this->env->type_holders['stemedplus'] = array_reverse( $ids );
+		$this->env->seconds_per_join           = 3; // 200 joins = 600s; 400 joins = 1200s.
+		$this->service->queue_backfill( 5 );
+		$this->env->scheduled = array();
+
+		$status = $this->service->run_backfill( 5 );
+		$this->assertSame( 'queued', $status['state'] );
+		$this->assertSame( $status, $this->env->get_status( 5 ) );
+		$this->assertSame( array( 5 ), $this->env->scheduled );
+		$this->assertSame( 450, $status['total'] );
+		$this->assertGreaterThan( 0, $status['added'] );
+		$this->assertLessThan( 450, $status['added'] );
+		$this->assertSame( $status['added'], count( $this->env->members[7] ) );
+		$this->assertSame( array(), $this->env->bulk_open );
+
+		$status = $this->service->run_backfill( 5 );
+		$this->assertSame( 'finished', $status['state'] );
+		$this->assertSame( 450, $status['total'] );
+		$this->assertSame( 450, $status['processed'] );
+		$this->assertSame( 450, $status['added'] );
+		$members = $this->env->members[7];
+		sort( $members );
+		$this->assertSame( $ids, $members );
+		$this->assertSame( array(), $this->env->bulk_open );
+	}
+
+	public function test_bulk_add_with_nothing_queued_does_nothing() {
+		$this->env->type_holders['stemedplus'] = array( 1, 2 );
+		$this->assertSame( array(), $this->service->run_backfill( 5 ) );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+		$this->assertSame( array(), $this->env->get_status( 5 ) );
+	}
+
+	public function test_bulk_add_queued_for_an_old_group_does_nothing_for_the_new_one() {
+		$this->env->groups[8]                  = array(
+			'society' => 'stemedplus',
+			'slug'    => 'other',
+		);
+		$this->env->type_holders['stemedplus'] = array( 1, 2 );
+		$this->service->queue_backfill( 5 );
+		$this->service->save_group( 5, 'other' );
+		$this->service->run_backfill( 5 );
+		$this->assertSame( array(), $this->env->members[8] ?? array() );
+		$this->assertSame( array(), $this->env->get_status( 5 ) );
+	}
+
+	public function test_bulk_add_queued_for_a_group_that_is_no_longer_set_does_nothing() {
+		$this->env->groups[8]                  = array(
+			'society' => 'stemedplus',
+			'slug'    => 'other',
+		);
+		$this->env->type_holders['stemedplus'] = array( 1, 2 );
+		$this->service->queue_backfill( 5 );
+		$this->env->group_ids[5] = 8; // Changed without the status being reset.
+		$queued                  = $this->env->get_status( 5 );
+		$this->assertSame( $queued, $this->service->run_backfill( 5 ) );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+		$this->assertSame( $queued, $this->env->get_status( 5 ) );
+	}
+
+	public function test_running_again_without_queueing_adds_nobody_and_keeps_the_status() {
+		$this->env->type_holders['stemedplus'] = array( 1, 2 );
+		$this->service->queue_backfill( 5 );
+		$finished = $this->service->run_backfill( 5 );
+		$this->env->members[7]                 = array();
+		$this->env->auto_added                 = array();
+		$this->env->time                      += 10;
+		$this->assertSame( $finished, $this->service->run_backfill( 5 ) );
+		$this->assertSame( array(), $this->env->members[7] );
+		$this->assertSame( $finished, $this->env->get_status( 5 ) );
 	}
 }

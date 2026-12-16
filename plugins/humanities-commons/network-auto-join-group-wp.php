@@ -372,6 +372,29 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	public function clear_pending_societies( int $user_id ): void {
 		delete_user_meta( $user_id, self::PENDING_META );
 	}
+
+	/**
+	 * Before a bulk add slice: stop recounting the group's members on every
+	 * join.
+	 *
+	 * @param int $group_id Group id.
+	 */
+	public function begin_bulk( int $group_id ): void {
+		if ( function_exists( 'bp_groups_defer_group_members_count' ) ) {
+			bp_groups_defer_group_members_count( true );
+		}
+	}
+
+	/**
+	 * After a bulk add slice: count the group's members again, once.
+	 *
+	 * @param int $group_id Group id.
+	 */
+	public function end_bulk( int $group_id ): void {
+		if ( function_exists( 'bp_groups_defer_group_members_count' ) ) {
+			bp_groups_defer_group_members_count( false, $group_id );
+		}
+	}
 }
 
 /**
@@ -646,6 +669,10 @@ function hcommons_auto_join_status_text( array $status ): string {
 
 	switch ( $state ) {
 		case 'queued':
+			if ( $processed > 0 ) {
+				/* translators: 1: members processed, 2: total members, 3: members added. */
+				return sprintf( __( 'Bulk add paused: %1$d of %2$d members checked, %3$d added. It will continue within the hour.', 'humanities-commons' ), $processed, $total, $added );
+			}
 			return __( 'Bulk add queued. It will start within the hour.', 'humanities-commons' );
 		case 'running':
 			/* translators: 1: members processed, 2: total members, 3: members added. */

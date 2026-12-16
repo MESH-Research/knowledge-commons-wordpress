@@ -42,6 +42,8 @@ interface Hcommons_Auto_Join_Env {
 	public function pending_societies( int $user_id ): array;            // string[] waiting for a ready request.
 	public function add_pending_society( int $user_id, string $society_id ): void;
 	public function clear_pending_societies( int $user_id ): void;
+	public function begin_bulk( int $group_id ): void;                   // Before a bulk add slice.
+	public function end_bulk( int $group_id ): void;                     // After a bulk add slice, always.
 }
 
 /**
@@ -221,6 +223,7 @@ class Hcommons_Auto_Join_Group {
 
 	const CHUNK       = 200;
 	const STALE_AFTER = 7200;
+	const RUN_SECONDS = 900;
 
 	/**
 	 * Validate and store a network's group.
@@ -289,6 +292,7 @@ class Hcommons_Auto_Join_Group {
 				'total'     => 0,
 				'processed' => 0,
 				'added'     => 0,
+				'last_id'   => 0,
 				'updated'   => $this->env->now(),
 			)
 		);
@@ -298,41 +302,83 @@ class Hcommons_Auto_Join_Group {
 	}
 
 	/**
-	 * Add every current network member to the group.
+	 * Add current network members to the group, in ascending user id order,
+	 * for at most RUN_SECONDS. When time runs out with members left, the run
+	 * is queued again and continues after the last user id handled.
+	 *
+	 * Runs only a bulk add queued for the network's current group.
 	 *
 	 * @param int $network_id Network id.
-	 * @return array Final status.
+	 * @return array Status after this run; the stored status unchanged when
+	 *               nothing was queued.
 	 */
 	public function run_backfill( int $network_id ): array {
-		if ( ! $this->has_valid_group( $network_id ) ) {
-			return array();
+		$stored = $this->env->get_status( $network_id );
+		if (
+			'queued' !== ( $stored['state'] ?? '' )
+			|| ! $this->has_valid_group( $network_id )
+			|| (int) ( $stored['group_id'] ?? 0 ) !== $this->env->get_group_id( $network_id )
+		) {
+			return $stored;
 		}
 
+		$started  = $this->env->now();
 		$group_id = $this->env->get_group_id( $network_id );
-		$user_ids = array_values( $this->env->network_member_ids( $this->env->society_for_network( $network_id ) ) );
-		$status   = array(
+		$user_ids = array_unique( array_map( 'intval', $this->env->network_member_ids( $this->env->society_for_network( $network_id ) ) ) );
+		sort( $user_ids );
+
+		$status = array(
 			'state'     => 'running',
 			'group_id'  => $group_id,
-			'total'     => count( $user_ids ),
-			'processed' => 0,
-			'added'     => 0,
-			'updated'   => $this->env->now(),
+			'total'     => (int) ( $stored['total'] ?? 0 ),
+			'processed' => (int) ( $stored['processed'] ?? 0 ),
+			'added'     => (int) ( $stored['added'] ?? 0 ),
+			'last_id'   => (int) ( $stored['last_id'] ?? 0 ),
+			'updated'   => $started,
 		);
+		if ( 0 === $status['processed'] && 0 === $status['last_id'] ) {
+			$status['total'] = count( $user_ids );
+		}
 
-		foreach ( array_chunk( $user_ids, self::CHUNK ) as $chunk ) {
-			foreach ( $chunk as $user_id ) {
-				try {
-					if ( self::ADDED === $this->add_user( (int) $user_id, $group_id, false ) ) {
-						++$status['added'];
-					}
-				} catch ( \Throwable $e ) {
-					$this->env->log( $e->getMessage() );
+		$last_id   = $status['last_id'];
+		$remaining = array_values(
+			array_filter(
+				$user_ids,
+				function ( $user_id ) use ( $last_id ) {
+					return $user_id > $last_id;
 				}
-				++$status['processed'];
+			)
+		);
+		$chunks    = array_chunk( $remaining, self::CHUNK );
+
+		$this->env->set_status( $network_id, $status );
+		$this->env->begin_bulk( $group_id );
+		try {
+			foreach ( $chunks as $index => $chunk ) {
+				foreach ( $chunk as $user_id ) {
+					try {
+						if ( self::ADDED === $this->add_user( $user_id, $group_id, false ) ) {
+							++$status['added'];
+						}
+					} catch ( \Throwable $e ) {
+						$this->env->log( "user $user_id, group $group_id: " . $e->getMessage() );
+					}
+					++$status['processed'];
+					$status['last_id'] = $user_id;
+				}
+				$status['updated'] = $this->env->now();
+				$this->env->set_status( $network_id, $status );
+				$this->env->after_chunk();
+
+				if ( $index < count( $chunks ) - 1 && $this->env->now() - $started >= self::RUN_SECONDS ) {
+					$status['state'] = 'queued';
+					$this->env->set_status( $network_id, $status );
+					$this->env->schedule_backfill( $network_id );
+					return $status;
+				}
 			}
-			$status['updated'] = $this->env->now();
-			$this->env->set_status( $network_id, $status );
-			$this->env->after_chunk();
+		} finally {
+			$this->env->end_bulk( $group_id );
 		}
 
 		$status['state']   = 'finished';

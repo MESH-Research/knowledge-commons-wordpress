@@ -67,4 +67,12 @@ class NetworkAutoJoinGroupSettingsTest extends TestCase {
 		$html = hcommons_auto_join_group_settings_html( $this->view( array( 'error' => 'wrong_network' ) ) );
 		$this->assertStringContainsString( 'notice-error', $html );
 	}
+
+	public function test_a_bulk_add_waiting_to_continue_shows_its_progress() {
+		$html = hcommons_auto_join_group_settings_html(
+			$this->view( array( 'group_name' => 'Everyone', 'status' => array( 'state' => 'queued', 'group_id' => 7, 'total' => 10, 'processed' => 4, 'added' => 3, 'last_id' => 40, 'updated' => 1 ) ) )
+		);
+		$this->assertStringContainsString( '4', $html );
+		$this->assertStringContainsString( '10', $html );
+	}
 }
