@@ -18,6 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'added_term_relationship', 'hcommons_auto_join_on_term_added', 10, 3 );
 add_action( 'bp_set_member_type', 'hcommons_auto_join_flush_user', 10, 1 );
 add_action( 'shutdown', 'hcommons_auto_join_flush_all' );
+add_action( 'bp_init', 'hcommons_auto_join_resume_current_user', 20 );
 add_action( 'hcommons_auto_join_group_backfill', 'hcommons_auto_join_run_backfill', 10, 1 );
 add_action( 'wpmu_options', 'hcommons_auto_join_render_settings' );
 add_action( 'update_wpmu_options', 'hcommons_auto_join_save_settings' );
@@ -31,6 +32,7 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	const STATUS_OPTION = 'hcommons_auto_join_group_backfill';
 	const ADDED_META    = 'hcommons_auto_joined_groups';
 	const BACKFILL_HOOK = 'hcommons_auto_join_group_backfill';
+	const PENDING_META  = 'hcommons_auto_join_pending';
 
 	/**
 	 * Network ids already looked up, as society id => network id.
@@ -310,6 +312,48 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 			unset( $e );
 		}
 	}
+
+	/**
+	 * Whether BuddyPress groups can be used in this request.
+	 */
+	public function is_ready(): bool {
+		return function_exists( 'groups_join_group' )
+			&& function_exists( 'did_action' )
+			&& did_action( 'bp_init' ) > 0
+			&& function_exists( 'buddypress' )
+			&& ! empty( buddypress()->groups->table_name );
+	}
+
+	/**
+	 * Society ids waiting for a request where groups can be used.
+	 *
+	 * @param int $user_id User id.
+	 * @return string[]
+	 */
+	public function pending_societies( int $user_id ): array {
+		return array_values( array_unique( array_map( 'strval', (array) get_user_meta( $user_id, self::PENDING_META, false ) ) ) );
+	}
+
+	/**
+	 * Remember a society id until groups can be used.
+	 *
+	 * @param int    $user_id    User id.
+	 * @param string $society_id Society id.
+	 */
+	public function add_pending_society( int $user_id, string $society_id ): void {
+		if ( ! in_array( $society_id, $this->pending_societies( $user_id ), true ) ) {
+			add_user_meta( $user_id, self::PENDING_META, $society_id, false );
+		}
+	}
+
+	/**
+	 * Forget the society ids waiting for the user.
+	 *
+	 * @param int $user_id User id.
+	 */
+	public function clear_pending_societies( int $user_id ): void {
+		delete_user_meta( $user_id, self::PENDING_META );
+	}
 }
 
 /**
@@ -356,7 +400,10 @@ function hcommons_auto_join_groups_loaded(): bool {
  */
 function hcommons_auto_join_on_term_added( $object_id, $tt_id, $taxonomy ) {
 	try {
-		if ( ! hcommons_auto_join_groups_loaded() || bp_get_member_type_tax_name() !== $taxonomy ) {
+		// The taxonomy name is BuddyPress's default when its members component
+		// is not loaded; the note is only acted on once groups are usable.
+		$member_type_tax = function_exists( 'bp_get_member_type_tax_name' ) ? bp_get_member_type_tax_name() : 'bp_member_type';
+		if ( $member_type_tax !== $taxonomy ) {
 			return;
 		}
 
@@ -379,7 +426,7 @@ function hcommons_auto_join_on_term_added( $object_id, $tt_id, $taxonomy ) {
  * @param int $user_id User id.
  */
 function hcommons_auto_join_flush_user( $user_id ) {
-	if ( ! hcommons_auto_join_groups_loaded() || (int) $user_id < 1 ) {
+	if ( (int) $user_id < 1 ) {
 		return;
 	}
 	hcommons_auto_join_group()->flush_pending( (int) $user_id );
@@ -391,10 +438,25 @@ function hcommons_auto_join_flush_user( $user_id ) {
  * Hooked to 'shutdown'.
  */
 function hcommons_auto_join_flush_all() {
-	if ( ! hcommons_auto_join_groups_loaded() ) {
-		return;
-	}
 	hcommons_auto_join_group()->flush_pending();
+}
+
+/**
+ * Act on member types the logged-in person gained in a request where
+ * BuddyPress groups could not be used, such as the login callback. Never
+ * throws.
+ *
+ * Hooked to 'bp_init' after BuddyPress has set up its globals.
+ */
+function hcommons_auto_join_resume_current_user() {
+	try {
+		if ( ! is_user_logged_in() ) {
+			return;
+		}
+		hcommons_auto_join_group()->resume_pending( (int) get_current_user_id() );
+	} catch ( \Throwable $e ) {
+		hcommons_auto_join_group_env()->log( $e->getMessage() );
+	}
 }
 
 /**

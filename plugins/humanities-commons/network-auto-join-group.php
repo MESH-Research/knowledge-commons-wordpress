@@ -38,6 +38,10 @@ interface Hcommons_Auto_Join_Env {
 	public function after_chunk(): void;
 	public function now(): int;
 	public function log( string $message ): void;
+	public function is_ready(): bool;                                    // BuddyPress groups usable in this request.
+	public function pending_societies( int $user_id ): array;            // string[] waiting for a ready request.
+	public function add_pending_society( int $user_id, string $society_id ): void;
+	public function clear_pending_societies( int $user_id ): void;
 }
 
 /**
@@ -126,7 +130,9 @@ class Hcommons_Auto_Join_Group {
 	}
 
 	/**
-	 * Act on everything remembered for a user, then forget it. Never throws.
+	 * Act on everything remembered for a user, then forget it. When BuddyPress
+	 * groups cannot be used in this request, keep it for a later request
+	 * instead. Never throws.
 	 *
 	 * @param int $user_id User id, or 0 for everyone.
 	 */
@@ -134,19 +140,78 @@ class Hcommons_Auto_Join_Group {
 		$user_ids = $user_id > 0 ? array( $user_id ) : array_keys( $this->pending );
 
 		foreach ( $user_ids as $id ) {
-			$societies = $this->pending[ $id ] ?? array();
+			$societies = array_keys( $this->pending[ $id ] ?? array() );
 			unset( $this->pending[ $id ] );
+			if ( array() === $societies ) {
+				continue;
+			}
 
-			foreach ( array_keys( $societies ) as $society_id ) {
+			try {
+				$ready = $this->env->is_ready();
+			} catch ( \Throwable $e ) {
+				$this->env->log( "user $id: " . $e->getMessage() );
+				$ready = false;
+			}
+
+			foreach ( $societies as $society_id ) {
+				if ( $ready ) {
+					$this->act_on_note( (int) $id, (string) $society_id );
+					continue;
+				}
 				try {
-					$group_id = $this->env->get_group_id( $this->env->network_id_for_society( (string) $society_id ) );
-					if ( $group_id > 0 ) {
-						$this->add_user( (int) $id, $group_id, true );
-					}
+					$this->env->add_pending_society( (int) $id, (string) $society_id );
 				} catch ( \Throwable $e ) {
-					$this->env->log( $e->getMessage() );
+					$this->env->log( "user $id, society $society_id: " . $e->getMessage() );
 				}
 			}
+		}
+	}
+
+	/**
+	 * Act on member types remembered from a request where BuddyPress groups
+	 * were not usable. Never throws.
+	 *
+	 * @param int $user_id User id.
+	 */
+	public function resume_pending( int $user_id ): void {
+		if ( $user_id < 1 ) {
+			return;
+		}
+
+		try {
+			if ( ! $this->env->is_ready() ) {
+				return;
+			}
+			$societies = $this->env->pending_societies( $user_id );
+			if ( array() === $societies ) {
+				return;
+			}
+			$this->env->clear_pending_societies( $user_id );
+		} catch ( \Throwable $e ) {
+			$this->env->log( "user $user_id: " . $e->getMessage() );
+			return;
+		}
+
+		foreach ( $societies as $society_id ) {
+			$this->act_on_note( $user_id, (string) $society_id );
+		}
+	}
+
+	/**
+	 * Add a person to the group of a network whose member type they gained.
+	 * Never throws.
+	 *
+	 * @param int    $user_id    User id.
+	 * @param string $society_id Society id.
+	 */
+	private function act_on_note( int $user_id, string $society_id ): void {
+		try {
+			$group_id = $this->env->get_group_id( $this->env->network_id_for_society( $society_id ) );
+			if ( $group_id > 0 ) {
+				$this->add_user( $user_id, $group_id, true );
+			}
+		} catch ( \Throwable $e ) {
+			$this->env->log( "user $user_id, society $society_id: " . $e->getMessage() );
 		}
 	}
 

@@ -28,6 +28,8 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 	public bool $join_throws    = false;
 	public bool $join_fails     = false;
 	public array $join_throws_for = array();
+	public bool $ready          = true;
+	public array $pending       = array();
 
 	public function network_id_for_society( string $society_id ): int {
 		return (int) ( $this->networks[ $society_id ] ?? 0 );
@@ -137,6 +139,24 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 
 	public function log( string $message ): void {
 		$this->logged[] = $message;
+	}
+
+	public function is_ready(): bool {
+		return $this->ready;
+	}
+
+	public function pending_societies( int $user_id ): array {
+		return $this->pending[ $user_id ] ?? array();
+	}
+
+	public function add_pending_society( int $user_id, string $society_id ): void {
+		if ( ! in_array( $society_id, $this->pending[ $user_id ] ?? array(), true ) ) {
+			$this->pending[ $user_id ][] = $society_id;
+		}
+	}
+
+	public function clear_pending_societies( int $user_id ): void {
+		unset( $this->pending[ $user_id ] );
 	}
 }
 
@@ -421,6 +441,70 @@ class NetworkAutoJoinGroupTest extends TestCase {
 		$this->env->group_ids                  = array();
 		$this->env->type_holders['stemedplus'] = array( 1 );
 		$this->assertSame( array(), $this->service->run_backfill( 5 ) );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+	}
+
+	public function test_joins_wait_until_buddypress_is_ready() {
+		$this->env->ready = false;
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->service->flush_pending( 42 );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+		$this->assertSame( array( 'stemedplus' ), $this->env->pending_societies( 42 ) );
+	}
+
+	public function test_end_of_request_flush_also_waits_until_buddypress_is_ready() {
+		$this->env->ready = false;
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->service->flush_pending();
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+		$this->assertSame( array( 'stemedplus' ), $this->env->pending_societies( 42 ) );
+	}
+
+	public function test_waiting_join_happens_on_the_next_ready_request() {
+		$this->env->ready = false;
+		$this->service->note_type_added( 42, 'stemedplus' );
+		$this->service->flush_pending( 42 );
+		$this->env->ready = true;
+		$this->service->resume_pending( 42 );
+		$this->assertContains( 42, $this->env->members[7] );
+		$this->assertSame( array( '42:7' ), $this->env->welcomed );
+		$this->assertSame( array(), $this->env->pending_societies( 42 ) );
+	}
+
+	public function test_resuming_while_not_ready_keeps_what_is_waiting() {
+		$this->env->pending[42] = array( 'stemedplus' );
+		$this->env->ready       = false;
+		$this->service->resume_pending( 42 );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+		$this->assertSame( array( 'stemedplus' ), $this->env->pending_societies( 42 ) );
+	}
+
+	public function test_resuming_with_nothing_waiting_changes_nothing() {
+		$this->service->resume_pending( 42 );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+		$this->assertSame( array(), $this->env->auto_added );
+		$this->assertSame( array(), $this->env->pending );
+	}
+
+	public function test_a_failure_while_resuming_does_not_escape() {
+		$this->env->pending[42] = array( 'stemedplus' );
+		$this->env->join_throws = true;
+		$this->service->resume_pending( 42 ); // Must not throw.
+		$this->assertEmpty( $this->env->members[7] ?? array() );
+	}
+
+	public function test_resuming_twice_does_not_act_twice() {
+		$this->env->pending[42] = array( 'stemedplus' );
+		$this->service->resume_pending( 42 );
+		$this->env->members[7] = array();
+		$this->env->auto_added = array();
+		$this->service->resume_pending( 42 );
+		$this->assertSame( array(), $this->env->members[7] );
+	}
+
+	public function test_resuming_for_no_user_does_nothing() {
+		$this->env->pending[0] = array( 'stemedplus' );
+		$this->service->resume_pending( 0 );
 		$this->assertSame( array(), array_filter( $this->env->members ) );
 	}
 }
