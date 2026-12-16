@@ -42,6 +42,7 @@ interface Hcommons_Auto_Join_Env {
 	public function pending_societies( int $user_id ): array;            // string[] waiting for a ready request.
 	public function add_pending_society( int $user_id, string $society_id ): void;
 	public function clear_pending_societies( int $user_id ): void;
+	public function has_member_type( int $user_id, string $society_id ): bool; // Only called when ready.
 	public function begin_bulk( int $group_id ): void;                   // Before a bulk add slice.
 	public function end_bulk( int $group_id ): void;                     // After a bulk add slice, always.
 }
@@ -194,8 +195,18 @@ class Hcommons_Auto_Join_Group {
 			return;
 		}
 
+		// The type may have been removed since it was remembered; act only on
+		// types the person still holds.
 		foreach ( $societies as $society_id ) {
-			$this->act_on_note( $user_id, (string) $society_id );
+			try {
+				$held = $this->env->has_member_type( $user_id, (string) $society_id );
+			} catch ( \Throwable $e ) {
+				$this->env->log( "user $user_id, society $society_id: " . $e->getMessage() );
+				continue;
+			}
+			if ( $held ) {
+				$this->act_on_note( $user_id, (string) $society_id );
+			}
 		}
 	}
 

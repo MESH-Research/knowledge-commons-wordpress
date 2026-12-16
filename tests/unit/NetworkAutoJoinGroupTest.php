@@ -169,6 +169,10 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 		unset( $this->pending[ $user_id ] );
 	}
 
+	public function has_member_type( int $user_id, string $society_id ): bool {
+		return in_array( $user_id, $this->type_holders[ $society_id ] ?? array(), true );
+	}
+
 	public function begin_bulk( int $group_id ): void {
 		$this->bulk_open[ $group_id ] = true;
 	}
@@ -491,7 +495,8 @@ class NetworkAutoJoinGroupTest extends TestCase {
 		$this->env->ready = false;
 		$this->service->note_type_added( 42, 'stemedplus' );
 		$this->service->flush_pending( 42 );
-		$this->env->ready = true;
+		$this->env->ready                      = true;
+		$this->env->type_holders['stemedplus'] = array( 42 );
 		$this->service->resume_pending( 42 );
 		$this->assertContains( 42, $this->env->members[7] );
 		$this->assertSame( array( '42:7' ), $this->env->welcomed );
@@ -514,14 +519,16 @@ class NetworkAutoJoinGroupTest extends TestCase {
 	}
 
 	public function test_a_failure_while_resuming_does_not_escape() {
-		$this->env->pending[42] = array( 'stemedplus' );
-		$this->env->join_throws = true;
+		$this->env->pending[42]                = array( 'stemedplus' );
+		$this->env->type_holders['stemedplus'] = array( 42 );
+		$this->env->join_throws                = true;
 		$this->service->resume_pending( 42 ); // Must not throw.
 		$this->assertEmpty( $this->env->members[7] ?? array() );
 	}
 
 	public function test_resuming_twice_does_not_act_twice() {
-		$this->env->pending[42] = array( 'stemedplus' );
+		$this->env->pending[42]                = array( 'stemedplus' );
+		$this->env->type_holders['stemedplus'] = array( 42 );
 		$this->service->resume_pending( 42 );
 		$this->env->members[7] = array();
 		$this->env->auto_added = array();
@@ -536,8 +543,9 @@ class NetworkAutoJoinGroupTest extends TestCase {
 	}
 
 	public function test_waiting_unknown_member_type_is_ignored_on_resume() {
-		$this->env->group_ids[0] = 7;
-		$this->env->pending[42]  = array( 'not-a-network' );
+		$this->env->group_ids[0]                  = 7;
+		$this->env->pending[42]                   = array( 'not-a-network' );
+		$this->env->type_holders['not-a-network'] = array( 42 );
 		$this->service->resume_pending( 42 );
 		$this->assertSame( array(), array_filter( $this->env->members ) );
 	}
@@ -621,5 +629,29 @@ class NetworkAutoJoinGroupTest extends TestCase {
 		$this->assertSame( $finished, $this->service->run_backfill( 5 ) );
 		$this->assertSame( array(), $this->env->members[7] );
 		$this->assertSame( $finished, $this->env->get_status( 5 ) );
+	}
+
+	public function test_waiting_join_is_dropped_when_the_member_type_has_gone() {
+		$this->env->pending[42] = array( 'stemedplus' );
+		$this->service->resume_pending( 42 );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+		$this->assertSame( array(), $this->env->pending_societies( 42 ) );
+	}
+
+	public function test_waiting_join_happens_while_the_member_type_is_held() {
+		$this->env->pending[42]                = array( 'stemedplus' );
+		$this->env->type_holders['stemedplus'] = array( 42 );
+		$this->service->resume_pending( 42 );
+		$this->assertContains( 42, $this->env->members[7] );
+	}
+
+	public function test_only_waiting_networks_still_held_are_joined() {
+		$this->env->group_ids[3]               = 9;
+		$this->env->pending[42]                = array( 'stemedplus', 'mla' );
+		$this->env->type_holders['mla']        = array( 42 );
+		$this->service->resume_pending( 42 );
+		$this->assertSame( array( 42 ), $this->env->members[9] );
+		$this->assertSame( array(), $this->env->members[7] ?? array() );
+		$this->assertSame( array(), $this->env->pending_societies( 42 ) );
 	}
 }

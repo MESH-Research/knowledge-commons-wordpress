@@ -374,6 +374,16 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	}
 
 	/**
+	 * Whether the user currently holds the society's member type.
+	 *
+	 * @param int    $user_id    User id.
+	 * @param string $society_id Society id.
+	 */
+	public function has_member_type( int $user_id, string $society_id ): bool {
+		return (bool) bp_has_member_type( $user_id, $society_id );
+	}
+
+	/**
 	 * Before a bulk add slice: stop recounting the group's members on every
 	 * join.
 	 *
