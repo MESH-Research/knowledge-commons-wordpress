@@ -206,6 +206,7 @@ class NetworkAutoJoinGroupTest extends TestCase {
 	}
 
 	public function test_unknown_member_type_is_ignored() {
+		$this->env->group_ids[0] = 7; // As WordPress reads network 0 as the current network.
 		$this->service->note_type_added( 42, 'not-a-network' );
 		$this->service->flush_pending( 42 );
 		$this->assertSame( array(), array_filter( $this->env->members ) );
@@ -505,6 +506,13 @@ class NetworkAutoJoinGroupTest extends TestCase {
 	public function test_resuming_for_no_user_does_nothing() {
 		$this->env->pending[0] = array( 'stemedplus' );
 		$this->service->resume_pending( 0 );
+		$this->assertSame( array(), array_filter( $this->env->members ) );
+	}
+
+	public function test_waiting_unknown_member_type_is_ignored_on_resume() {
+		$this->env->group_ids[0] = 7;
+		$this->env->pending[42]  = array( 'not-a-network' );
+		$this->service->resume_pending( 42 );
 		$this->assertSame( array(), array_filter( $this->env->members ) );
 	}
 }

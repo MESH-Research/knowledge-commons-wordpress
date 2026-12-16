@@ -206,7 +206,11 @@ class Hcommons_Auto_Join_Group {
 	 */
 	private function act_on_note( int $user_id, string $society_id ): void {
 		try {
-			$group_id = $this->env->get_group_id( $this->env->network_id_for_society( $society_id ) );
+			$network_id = $this->env->network_id_for_society( $society_id );
+			if ( $network_id < 1 ) {
+				return;
+			}
+			$group_id = $this->env->get_group_id( $network_id );
 			if ( $group_id > 0 ) {
 				$this->add_user( $user_id, $group_id, true );
 			}

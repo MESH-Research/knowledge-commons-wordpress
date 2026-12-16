@@ -71,6 +71,9 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	 * @return string '' when unknown.
 	 */
 	public function society_for_network( int $network_id ): string {
+		if ( $network_id < 1 ) {
+			return '';
+		}
 		return (string) get_network_option( $network_id, 'society_id', '' );
 	}
 
@@ -81,6 +84,9 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	 * @return int 0 when unset.
 	 */
 	public function get_group_id( int $network_id ): int {
+		if ( $network_id < 1 ) {
+			return 0;
+		}
 		return (int) get_network_option( $network_id, self::GROUP_OPTION, 0 );
 	}
 
@@ -91,6 +97,9 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	 * @param int $group_id   Group id; 0 clears it.
 	 */
 	public function set_group_id( int $network_id, int $group_id ): void {
+		if ( $network_id < 1 ) {
+			return;
+		}
 		if ( $group_id < 1 ) {
 			delete_network_option( $network_id, self::GROUP_OPTION );
 			return;
@@ -251,6 +260,9 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	 * @return array [] when never run.
 	 */
 	public function get_status( int $network_id ): array {
+		if ( $network_id < 1 ) {
+			return array();
+		}
 		$status = get_network_option( $network_id, self::STATUS_OPTION, array() );
 		return is_array( $status ) ? $status : array();
 	}
@@ -262,6 +274,9 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	 * @param array $status     Status; [] deletes it.
 	 */
 	public function set_status( int $network_id, array $status ): void {
+		if ( $network_id < 1 ) {
+			return;
+		}
 		if ( array() === $status ) {
 			delete_network_option( $network_id, self::STATUS_OPTION );
 			return;
@@ -276,6 +291,9 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	 * @param int $network_id Network id.
 	 */
 	public function schedule_backfill( int $network_id ): void {
+		if ( $network_id < 1 ) {
+			return;
+		}
 		switch_to_blog( get_main_site_id( $network_id ) );
 		try {
 			wp_schedule_single_event( time(), self::BACKFILL_HOOK, array( $network_id ) );
