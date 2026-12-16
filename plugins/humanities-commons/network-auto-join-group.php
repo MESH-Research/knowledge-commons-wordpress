@@ -149,4 +149,137 @@ class Hcommons_Auto_Join_Group {
 			}
 		}
 	}
+
+	const CHUNK       = 200;
+	const STALE_AFTER = 7200;
+
+	/**
+	 * Validate and store a network's group.
+	 *
+	 * @param int    $network_id Network id.
+	 * @param string $input      Slug, id or URL; blank turns the feature off.
+	 * @return string '' on success, or 'not_found' / 'wrong_network'.
+	 */
+	public function save_group( int $network_id, string $input ): string {
+		$input = trim( $input );
+		$old   = $this->env->get_group_id( $network_id );
+
+		if ( '' === $input ) {
+			$new = 0;
+		} else {
+			$new = $this->env->find_group_id( $input );
+			if ( $new < 1 || '' === $this->env->group_society( $new ) ) {
+				return 'not_found';
+			}
+			if ( $this->env->group_society( $new ) !== $this->env->society_for_network( $network_id ) ) {
+				return 'wrong_network';
+			}
+		}
+
+		$this->env->set_group_id( $network_id, $new );
+		if ( $new !== $old ) {
+			$this->env->set_status( $network_id, array() );
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether a bulk add may be queued now.
+	 *
+	 * @param int $network_id Network id.
+	 */
+	public function can_queue( int $network_id ): bool {
+		if ( ! $this->has_valid_group( $network_id ) ) {
+			return false;
+		}
+
+		$status = $this->env->get_status( $network_id );
+		if ( array() === $status || 'finished' === ( $status['state'] ?? '' ) ) {
+			return true;
+		}
+
+		return $this->env->now() - (int) ( $status['updated'] ?? 0 ) > self::STALE_AFTER;
+	}
+
+	/**
+	 * Queue a bulk add.
+	 *
+	 * @param int $network_id Network id.
+	 */
+	public function queue_backfill( int $network_id ): bool {
+		if ( ! $this->can_queue( $network_id ) ) {
+			return false;
+		}
+
+		$this->env->set_status(
+			$network_id,
+			array(
+				'state'     => 'queued',
+				'group_id'  => $this->env->get_group_id( $network_id ),
+				'total'     => 0,
+				'processed' => 0,
+				'added'     => 0,
+				'updated'   => $this->env->now(),
+			)
+		);
+		$this->env->schedule_backfill( $network_id );
+
+		return true;
+	}
+
+	/**
+	 * Add every current network member to the group.
+	 *
+	 * @param int $network_id Network id.
+	 * @return array Final status.
+	 */
+	public function run_backfill( int $network_id ): array {
+		if ( ! $this->has_valid_group( $network_id ) ) {
+			return array();
+		}
+
+		$group_id = $this->env->get_group_id( $network_id );
+		$user_ids = array_values( $this->env->network_member_ids( $this->env->society_for_network( $network_id ) ) );
+		$status   = array(
+			'state'     => 'running',
+			'group_id'  => $group_id,
+			'total'     => count( $user_ids ),
+			'processed' => 0,
+			'added'     => 0,
+			'updated'   => $this->env->now(),
+		);
+
+		foreach ( array_chunk( $user_ids, self::CHUNK ) as $chunk ) {
+			foreach ( $chunk as $user_id ) {
+				try {
+					if ( self::ADDED === $this->add_user( (int) $user_id, $group_id, false ) ) {
+						++$status['added'];
+					}
+				} catch ( \Throwable $e ) {
+					$this->env->log( $e->getMessage() );
+				}
+				++$status['processed'];
+			}
+			$status['updated'] = $this->env->now();
+			$this->env->set_status( $network_id, $status );
+			$this->env->after_chunk();
+		}
+
+		$status['state']   = 'finished';
+		$status['updated'] = $this->env->now();
+		$this->env->set_status( $network_id, $status );
+
+		return $status;
+	}
+
+	/**
+	 * Whether the network has a group set and that group still exists.
+	 *
+	 * @param int $network_id Network id.
+	 */
+	private function has_valid_group( int $network_id ): bool {
+		$group_id = $this->env->get_group_id( $network_id );
+		return $group_id > 0 && '' !== $this->env->group_society( $group_id );
+	}
 }
