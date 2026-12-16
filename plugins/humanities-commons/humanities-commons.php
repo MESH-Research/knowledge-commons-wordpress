@@ -37,6 +37,8 @@ require_once ( dirname( __FILE__ ) . '/frontend-filters.php' );
 require_once ( dirname( __FILE__ ) . '/plugin-hooks.php' );
 require_once ( dirname( __FILE__ ) . '/buddypress.php' );
 require_once ( dirname( __FILE__ ) . '/network-group-scope.php' );
+require_once ( dirname( __FILE__ ) . '/network-auto-join-group.php' );
+require_once ( dirname( __FILE__ ) . '/network-auto-join-group-wp.php' );
 require_once ( dirname( __FILE__ ) . '/cloudfront.php' );
 require_once ( dirname( __FILE__ ) . '/class-kc-ptc-command.php' );
 require_once ( dirname( __FILE__ ) . '/class-kc-command.php' );
