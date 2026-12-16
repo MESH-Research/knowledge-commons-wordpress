@@ -13,7 +13,7 @@ This is a WordPress plugin to implement BuddyPress functions, filters and action
 
 Each network can nominate one of its own groups that new members join automatically. The setting is under Network Admin → Settings, in the "Network Group" section, and takes the group's slug, ID or URL; leaving it blank turns the feature off. A "new member" is anyone who is given the network's member type, whether at their first login or later. Each person is added to a given group only once, so someone who leaves the group is not put back in it, and nobody banned from the group is added.
 
-The same section has a button to add all existing members of the network to the group. The bulk add runs in the background and starts within the hour; to run it at once, use `wp cron event run hcommons_auto_join_group_backfill --url=<network main site>`. Its progress is shown under the button.
+The same section has a checkbox to add all existing members of the network to the group; tick it and save the settings page. The bulk add runs in the background and starts within the hour; to run it at once, use `wp cron event run hcommons_auto_join_group_backfill --url=<network main site>`. The checkbox is greyed out while a bulk add is pending, and its progress is shown underneath.
 
 ## Other Dependencies
 

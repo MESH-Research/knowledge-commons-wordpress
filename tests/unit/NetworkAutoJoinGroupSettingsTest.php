@@ -21,23 +21,40 @@ class NetworkAutoJoinGroupSettingsTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/<input[^>]*name="hcommons_auto_join_group"[^>]*value="everyone"/', $html );
 	}
 
-	public function test_no_bulk_add_button_until_a_group_is_set() {
+	/**
+	 * The whole tag of the bulk-add control, or '' when there is none.
+	 */
+	private function backfill_control( string $html ): string {
+		return preg_match( '/<input\b[^>]*\bname="hcommons_auto_join_backfill"[^>]*>/', $html, $m ) ? $m[0] : '';
+	}
+
+	public function test_no_bulk_add_control_until_a_group_is_set() {
 		$html = hcommons_auto_join_group_settings_html( $this->view() );
 		$this->assertStringNotContainsString( 'name="hcommons_auto_join_backfill"', $html );
 	}
 
-	public function test_bulk_add_button_is_usable_when_it_can_be_queued() {
-		$html = hcommons_auto_join_group_settings_html( $this->view( array( 'group_name' => 'Everyone', 'can_queue' => true ) ) );
-		$this->assertMatchesRegularExpression( '/<button[^>]*name="hcommons_auto_join_backfill"(?![^>]*disabled)[^>]*>/', $html );
+	public function test_bulk_add_checkbox_is_usable_when_it_can_be_queued() {
+		$html    = hcommons_auto_join_group_settings_html( $this->view( array( 'group_name' => 'Everyone', 'can_queue' => true ) ) );
+		$control = $this->backfill_control( $html );
+		$this->assertStringContainsString( 'type="checkbox"', $control );
+		$this->assertDoesNotMatchRegularExpression( '/\bdisabled\b/', $control );
 	}
 
-	public function test_bulk_add_button_is_disabled_while_a_run_is_pending() {
-		$html = hcommons_auto_join_group_settings_html(
+	public function test_bulk_add_checkbox_is_disabled_while_a_run_is_pending() {
+		$html    = hcommons_auto_join_group_settings_html(
 			$this->view( array( 'group_name' => 'Everyone', 'status' => array( 'state' => 'running', 'group_id' => 7, 'total' => 10, 'processed' => 4, 'added' => 4, 'updated' => 1 ) ) )
 		);
-		$this->assertMatchesRegularExpression( '/<button[^>]*name="hcommons_auto_join_backfill"[^>]*disabled/', $html );
+		$control = $this->backfill_control( $html );
+		$this->assertStringContainsString( 'type="checkbox"', $control );
+		$this->assertMatchesRegularExpression( '/\bdisabled\b/', $control );
 		$this->assertStringContainsString( '4', $html );
 		$this->assertStringContainsString( '10', $html );
+	}
+
+	public function test_section_renders_no_submit_button() {
+		$html = hcommons_auto_join_group_settings_html( $this->view( array( 'group_name' => 'Everyone', 'can_queue' => true ) ) );
+		$this->assertStringNotContainsString( 'type="submit"', $html );
+		$this->assertStringNotContainsString( '<button', $html );
 	}
 
 	public function test_values_are_escaped() {

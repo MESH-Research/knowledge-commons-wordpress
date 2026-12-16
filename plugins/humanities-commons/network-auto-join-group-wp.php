@@ -496,7 +496,6 @@ function hcommons_auto_join_group_settings_html( array $view ): string {
 	$group_name = (string) ( $view['group_name'] ?? '' );
 	$group_url  = (string) ( $view['group_url'] ?? '' );
 	$status     = (array) ( $view['status'] ?? array() );
-	$confirm    = __( 'Add every current member of this network to the group? Members are not sent a welcome email.', 'humanities-commons' );
 
 	ob_start();
 	?>
@@ -533,14 +532,16 @@ function hcommons_auto_join_group_settings_html( array $view ): string {
 						<?php endif; ?>
 					</p>
 					<p>
-						<button
-							type="submit"
-							class="button"
-							name="hcommons_auto_join_backfill"
-							value="1"
-							onclick="return confirm(<?php echo esc_attr( (string) json_encode( $confirm ) ); ?>);"
-							<?php echo empty( $view['can_queue'] ) ? 'disabled' : ''; ?>
-						><?php echo esc_html( __( 'Add all existing members', 'humanities-commons' ) ); ?></button>
+						<label>
+							<input
+								type="checkbox"
+								id="hcommons_auto_join_backfill"
+								name="hcommons_auto_join_backfill"
+								value="1"
+								<?php echo empty( $view['can_queue'] ) ? 'disabled' : ''; ?>
+							/>
+							<?php echo esc_html( __( 'Also add all existing members of this network to the group when these settings are saved. They are not sent a welcome email.', 'humanities-commons' ) ); ?>
+						</label>
 					</p>
 					<p class="description"><?php echo esc_html( hcommons_auto_join_status_text( $status ) ); ?></p>
 				<?php endif; ?>
