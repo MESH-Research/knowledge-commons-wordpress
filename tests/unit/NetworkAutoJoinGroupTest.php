@@ -31,6 +31,8 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 	public bool $ready          = true;
 	public array $pending       = array();
 	public int $seconds_per_join = 0;
+	public bool $email_throws   = false;
+	public bool $join_throws_after_adding = false;
 	public array $bulk_open     = array();
 	public array $states_at_join = array();
 
@@ -91,6 +93,9 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 			return false;
 		}
 		$this->members[ $group_id ][] = $user_id;
+		if ( $this->join_throws_after_adding ) {
+			throw new RuntimeException( 'join failed after saving' );
+		}
 		$this->time                  += $this->seconds_per_join;
 		$this->states_at_join[]       = array_map(
 			function ( $status ) {
@@ -121,6 +126,9 @@ class FakeAutoJoinEnv implements Hcommons_Auto_Join_Env {
 	}
 
 	public function set_email_level( int $user_id, int $group_id, string $level ): void {
+		if ( $this->email_throws ) {
+			throw new RuntimeException( 'email level failed' );
+		}
 		$this->email_levels[ "$user_id:$group_id" ] = $level;
 	}
 
@@ -653,5 +661,32 @@ class NetworkAutoJoinGroupTest extends TestCase {
 		$this->assertSame( array( 42 ), $this->env->members[9] );
 		$this->assertSame( array(), $this->env->members[7] ?? array() );
 		$this->assertSame( array(), $this->env->pending_societies( 42 ) );
+	}
+
+	public function test_person_is_remembered_even_when_setting_their_email_level_fails() {
+		$this->env->email_throws = true;
+		try {
+			$this->service->add_user( 42, 7 );
+		} catch ( \Throwable $e ) {
+			unset( $e ); // Either outcome is acceptable; what matters is below.
+		}
+		$this->assertContains( 42, $this->env->members[7] );
+		$this->env->members[7] = array(); // They leave.
+		$this->assertSame( 'previously_added', $this->service->add_user( 42, 7 ) );
+	}
+
+	public function test_join_that_fails_after_adding_counts_as_added() {
+		$this->env->join_throws_after_adding = true;
+		$this->assertSame( 'added', $this->service->add_user( 42, 7 ) );
+		$this->assertSame( 'no', $this->env->email_levels['42:7'] );
+		$this->env->join_throws_after_adding = false;
+		$this->env->members[7]               = array(); // They leave.
+		$this->assertSame( 'previously_added', $this->service->add_user( 42, 7 ) );
+	}
+
+	public function test_join_that_fails_before_adding_is_a_failure_and_not_remembered() {
+		$this->env->join_throws = true;
+		$this->assertSame( 'failed', $this->service->add_user( 42, 7 ) );
+		$this->assertSame( array(), $this->env->auto_added );
 	}
 }

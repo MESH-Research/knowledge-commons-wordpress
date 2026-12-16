@@ -37,4 +37,26 @@ class NetworkAutoJoinGroupAdapterTest extends TestCase {
 		$this->assertSame( array(), $env->get_status( 0 ) );
 		$this->assertSame( '', $env->society_for_network( 0 ) );
 	}
+
+	public function test_slug_is_read_from_a_bare_slug() {
+		$this->assertSame( 'foo', hcommons_auto_join_group_slug_from_input( 'foo' ) );
+	}
+
+	public function test_slug_is_read_from_a_group_url_with_or_without_trailing_slash() {
+		$this->assertSame( 'foo', hcommons_auto_join_group_slug_from_input( 'https://x.example.org/groups/foo/' ) );
+		$this->assertSame( 'foo', hcommons_auto_join_group_slug_from_input( 'https://x.example.org/groups/foo' ) );
+	}
+
+	public function test_slug_is_read_from_a_group_sub_page_url() {
+		$this->assertSame( 'foo', hcommons_auto_join_group_slug_from_input( 'https://x.example.org/groups/foo/members/' ) );
+	}
+
+	public function test_slug_input_ignores_surrounding_whitespace() {
+		$this->assertSame( 'foo', hcommons_auto_join_group_slug_from_input( "  foo \n" ) );
+		$this->assertSame( 'foo', hcommons_auto_join_group_slug_from_input( ' https://x.example.org/groups/foo/ ' ) );
+	}
+
+	public function test_blank_input_has_no_slug() {
+		$this->assertSame( '', hcommons_auto_join_group_slug_from_input( '   ' ) );
+	}
 }

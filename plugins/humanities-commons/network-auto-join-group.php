@@ -108,13 +108,28 @@ class Hcommons_Auto_Join_Group {
 			return self::ALREADY_MEMBER;
 		}
 
-		if ( ! $this->env->join( $user_id, $group_id, $welcome ) ) {
+		try {
+			$joined = $this->env->join( $user_id, $group_id, $welcome );
+		} catch ( \Throwable $e ) {
+			// The membership may have been saved before a later join handler failed.
+			$this->env->log( "user $user_id, group $group_id: join raised: " . $e->getMessage() );
+			$joined = $this->env->is_member( $user_id, $group_id );
+		}
+
+		if ( ! $joined ) {
+			$this->env->log( "user $user_id, group $group_id: could not be added" );
 			return self::FAILED;
 		}
 
-		$level = $this->env->default_email_level( $user_id );
-		$this->env->set_email_level( $user_id, $group_id, '' === $level ? 'no' : $level );
+		// Recorded first, so leaving sticks even if what follows fails.
 		$this->env->record_auto_added( $user_id, $group_id );
+
+		try {
+			$level = $this->env->default_email_level( $user_id );
+			$this->env->set_email_level( $user_id, $group_id, '' === $level ? 'no' : $level );
+		} catch ( \Throwable $e ) {
+			$this->env->log( "user $user_id, group $group_id: email level not set: " . $e->getMessage() );
+		}
 
 		return self::ADDED;
 	}
@@ -152,7 +167,7 @@ class Hcommons_Auto_Join_Group {
 			try {
 				$ready = $this->env->is_ready();
 			} catch ( \Throwable $e ) {
-				$this->env->log( "user $id: " . $e->getMessage() );
+				$this->env->log( "user $id, societies " . implode( ',', $societies ) . ': ' . $e->getMessage() );
 				$ready = false;
 			}
 
@@ -191,7 +206,7 @@ class Hcommons_Auto_Join_Group {
 			}
 			$this->env->clear_pending_societies( $user_id );
 		} catch ( \Throwable $e ) {
-			$this->env->log( "user $user_id: " . $e->getMessage() );
+			$this->env->log( "user $user_id, waiting societies: " . $e->getMessage() );
 			return;
 		}
 
@@ -224,8 +239,8 @@ class Hcommons_Auto_Join_Group {
 				return;
 			}
 			$group_id = $this->env->get_group_id( $network_id );
-			if ( $group_id > 0 ) {
-				$this->add_user( $user_id, $group_id, true );
+			if ( $group_id > 0 && self::NO_GROUP === $this->add_user( $user_id, $group_id, true ) ) {
+				$this->env->log( "user $user_id, society $society_id: group $group_id no longer exists" );
 			}
 		} catch ( \Throwable $e ) {
 			$this->env->log( "user $user_id, society $society_id: " . $e->getMessage() );

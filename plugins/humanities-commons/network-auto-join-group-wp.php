@@ -116,17 +116,20 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	public function find_group_id( string $input ): int {
 		$input = trim( $input );
 
+		// An all-digit input is an id when such a group exists, else a slug.
 		if ( ctype_digit( $input ) ) {
-			return (int) groups_get_group( (int) $input )->id;
+			$group_id = (int) groups_get_group( (int) $input )->id;
+			if ( $group_id > 0 ) {
+				return $group_id;
+			}
 		}
 
-		$path     = wp_parse_url( $input, PHP_URL_PATH );
-		$segments = array_values( array_filter( explode( '/', is_string( $path ) ? $path : $input ), 'strlen' ) );
-		if ( array() === $segments ) {
+		$slug = hcommons_auto_join_group_slug_from_input( $input );
+		if ( '' === $slug ) {
 			return 0;
 		}
 
-		return (int) groups_get_id( sanitize_title( end( $segments ) ) );
+		return (int) groups_get_id( sanitize_title( $slug ) );
 	}
 
 	/**
@@ -244,7 +247,8 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	 */
 	public function network_member_ids( string $society_id ): array {
 		$taxonomy = bp_get_member_type_tax_name();
-		$term     = bp_get_term_by( 'slug', $society_id, $taxonomy );
+		// BuddyPress keys member types by term name.
+		$term     = bp_get_term_by( 'name', $society_id, $taxonomy );
 		if ( ! $term ) {
 			return array();
 		}
@@ -306,7 +310,7 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 	 * Release memory between bulk add chunks.
 	 */
 	public function after_chunk(): void {
-		if ( function_exists( 'wp_cache_flush_runtime' ) ) {
+		if ( function_exists( 'wp_cache_supports' ) && wp_cache_supports( 'flush_runtime' ) ) {
 			wp_cache_flush_runtime();
 		}
 	}
@@ -408,6 +412,29 @@ class Hcommons_Auto_Join_WP_Env implements Hcommons_Auto_Join_Env {
 }
 
 /**
+ * The group slug in a slug, group URL or group sub-page URL. In a path, the
+ * segment after "groups" is preferred, else the last segment.
+ *
+ * @param string $input Slug or URL.
+ * @return string '' when none.
+ */
+function hcommons_auto_join_group_slug_from_input( string $input ): string {
+	$input    = trim( $input );
+	$path     = parse_url( $input, PHP_URL_PATH ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Pure function; no WordPress needed.
+	$segments = array_values( array_filter( explode( '/', is_string( $path ) ? $path : $input ), 'strlen' ) );
+	if ( array() === $segments ) {
+		return '';
+	}
+
+	$groups = array_search( 'groups', $segments, true );
+	if ( false !== $groups && isset( $segments[ $groups + 1 ] ) ) {
+		return (string) $segments[ $groups + 1 ];
+	}
+
+	return (string) end( $segments );
+}
+
+/**
  * The shared WordPress environment.
  *
  * @return Hcommons_Auto_Join_WP_Env
@@ -459,13 +486,14 @@ function hcommons_auto_join_on_term_added( $object_id, $tt_id, $taxonomy ) {
 		}
 
 		$term = get_term_by( 'term_taxonomy_id', (int) $tt_id );
-		if ( ! $term || empty( $term->slug ) ) {
+		// BuddyPress keys member types by term name.
+		if ( ! $term || empty( $term->name ) ) {
 			return;
 		}
 
-		hcommons_auto_join_group()->note_type_added( (int) $object_id, (string) $term->slug );
+		hcommons_auto_join_group()->note_type_added( (int) $object_id, (string) $term->name );
 	} catch ( \Throwable $e ) {
-		hcommons_auto_join_group_env()->log( $e->getMessage() );
+		hcommons_auto_join_group_env()->log( "user $object_id, term taxonomy $tt_id: " . $e->getMessage() );
 	}
 }
 
@@ -518,7 +546,8 @@ function hcommons_auto_join_resume_current_user() {
  * @param int $network_id Network id.
  */
 function hcommons_auto_join_run_backfill( $network_id ) {
-	if ( ! hcommons_auto_join_groups_loaded() ) {
+	if ( ! hcommons_auto_join_group_env()->is_ready() ) {
+		hcommons_auto_join_group_env()->log( "network $network_id: bulk add not run because BuddyPress groups are not ready; status left as it was" );
 		return;
 	}
 	hcommons_auto_join_group()->run_backfill( (int) $network_id );
@@ -532,12 +561,13 @@ function hcommons_auto_join_run_backfill( $network_id ) {
  * nonce and 'manage_network_options'.
  */
 function hcommons_auto_join_save_settings() {
-	if ( ! hcommons_auto_join_groups_loaded() ) {
+	// A form without the field must never clear the setting.
+	if ( ! hcommons_auto_join_groups_loaded() || ! isset( $_POST['hcommons_auto_join_group'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by core.
 		return;
 	}
 
 	$network_id = get_current_network_id();
-	$input      = (string) wp_unslash( $_POST['hcommons_auto_join_group'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by core.
+	$input      = (string) wp_unslash( $_POST['hcommons_auto_join_group'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked by core.
 	$error      = hcommons_auto_join_group()->save_group( $network_id, $input );
 
 	if ( '' !== $error ) {
