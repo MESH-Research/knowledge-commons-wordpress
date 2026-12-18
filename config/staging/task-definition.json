@@ -1,13 +1,18 @@
 {
-    "family": "commons-wordpress-staging",
+    "family": "commons-wordpress-staging-app",
     "containerDefinitions": [
         {
             "name": "app",
-            "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-app:latest",
+            "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-app:staging",
             "cpu": 0,
             "portMappings": [],
             "essential": true,
-            "environment": [],
+            "environment": [
+                {
+                    "name": "ENV",
+                    "value": "/etc/environment"
+                }
+            ],
             "mountPoints": [
                 {
                     "sourceVolume": "commons-app",
@@ -18,6 +23,11 @@
                     "sourceVolume": "media",
                     "containerPath": "/media",
                     "readOnly": false
+                },
+                {
+                    "sourceVolume": "content",
+                    "containerPath": "/content",
+                    "readOnly": false
                 }
             ],
             "volumesFrom": [],
@@ -27,6 +37,14 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ADMIN_EMAIL::"
                 },
                 {
+                    "name": "AJS_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:AJS_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "AJS_SITE_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:AJS_SITE_URL::"
+                },
+                {
                     "name": "ARLISNA_ACCOUNT_LINK_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ARLISNA_ACCOUNT_LINK_URL::"
                 },
@@ -43,6 +61,22 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ARLISNA_SITE_URL::"
                 },
                 {
+                    "name": "ASEEES_ACCOUNT_LINK_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ASEEES_ACCOUNT_LINK_URL::"
+                },
+                {
+                    "name": "ASEEES_ENROLLMENT_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ASEEES_ENROLLMENT_URL::"
+                },
+                {
+                    "name": "ASEEES_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ASEEES_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "ASEEES_SITE_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ASEEES_SITE_URL::"
+                },
+                {
                     "name": "AUTH_KEY",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:AUTH_KEY::"
                 },
@@ -51,16 +85,24 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:AUTH_SALT::"
                 },
                 {
-                    "name": "BPGES_DEBUG",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BPGES_DEBUG::"
-                },
-                {
-                    "name": "BPGES_DEBUG_LOG_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BPGES_DEBUG_LOG_PATH::"
+                    "name": "BP_RBE_DEBUG",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BP_RBE_DEBUG::"
                 },
                 {
                     "name": "BP_RBE_SPARKPOST_WEBHOOK_TOKEN",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BP_RBE_SPARKPOST_WEBHOOK_TOKEN::"
+                },
+                {
+                    "name": "BROKER_SILENT_SSO_ENABLED",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BROKER_SILENT_SSO_ENABLED::"
+                },
+                {
+                    "name": "CAA_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CAA_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "CAA_SITE_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CAA_SITE_URL::"
                 },
                 {
                     "name": "CBOX_AUTH_API_KEY",
@@ -75,124 +117,40 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CBOX_AUTH_API_URL::"
                 },
                 {
-                    "name": "COMANAGE_API_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:COMANAGE_API_PASSWORD::"
+                    "name": "CC_INCREMENTAL_PROVISIONING_ENABLED",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CC_INCREMENTAL_PROVISIONING_ENABLED::"
                 },
                 {
-                    "name": "COMANAGE_API_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:COMANAGE_API_URL::"
+                    "name": "CC_SEARCH_ADMIN_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CC_SEARCH_ADMIN_KEY::"
                 },
                 {
-                    "name": "COMANAGE_API_USERNAME",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:COMANAGE_API_USERNAME::"
+                    "name": "CC_SEARCH_ENDPOINT",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CC_SEARCH_ENDPOINT::"
                 },
                 {
-                    "name": "CORE_DATACITE_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_HOST::"
+                    "name": "CC_SEARCH_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CC_SEARCH_KEY::"
                 },
                 {
-                    "name": "CORE_DATACITE_LOGIN",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_LOGIN::"
+                    "name": "CILOGON_CALLBACK_NEXT",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_CALLBACK_NEXT::"
                 },
                 {
-                    "name": "CORE_DATACITE_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PASSWORD::"
+                    "name": "CILOGON_CLIENT_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_CLIENT_ID::"
                 },
                 {
-                    "name": "CORE_DATACITE_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PATH::"
+                    "name": "CILOGON_CLIENT_SECRET",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_CLIENT_SECRET::"
                 },
                 {
-                    "name": "CORE_DATACITE_PORT",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PORT::"
+                    "name": "CILOGON_DEBUG",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_DEBUG::"
                 },
                 {
-                    "name": "CORE_DATACITE_PREFIX",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PREFIX::"
-                },
-                {
-                    "name": "CORE_DATACITE_PROTOCOL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PROTOCOL::"
-                },
-                {
-                    "name": "CORE_DATACITE_PROXY",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PROXY::"
-                },
-                {
-                    "name": "CORE_FEDORA_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_HOST::"
-                },
-                {
-                    "name": "CORE_FEDORA_LOGIN",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_LOGIN::"
-                },
-                {
-                    "name": "CORE_FEDORA_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_PASSWORD::"
-                },
-                {
-                    "name": "CORE_FEDORA_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_PATH::"
-                },
-                {
-                    "name": "CORE_FEDORA_PORT",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_PORT::"
-                },
-                {
-                    "name": "CORE_FEDORA_PROTOCOL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_PROTOCOL::"
-                },
-                {
-                    "name": "CORE_HTTP_DEBUG",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_HTTP_DEBUG::"
-                },
-                {
-                    "name": "CORE_HUMCORE_COLLECTION_PID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_HUMCORE_COLLECTION_PID::"
-                },
-                {
-                    "name": "CORE_HUMCORE_NAMESPACE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_HUMCORE_NAMESPACE::"
-                },
-                {
-                    "name": "CORE_HUMCORE_TEMP_DIR",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_HUMCORE_TEMP_DIR::"
-                },
-                {
-                    "name": "CORE_OAI_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_OAI_HOST::"
-                },
-                {
-                    "name": "CORE_OAI_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_OAI_PATH::"
-                },
-                {
-                    "name": "CORE_OAI_PORT",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_OAI_PORT::"
-                },
-                {
-                    "name": "CORE_OAI_PROTOCOL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_OAI_PROTOCOL::"
-                },
-                {
-                    "name": "CORE_SOLR_CORE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_CORE::"
-                },
-                {
-                    "name": "CORE_SOLR_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_HOST::"
-                },
-                {
-                    "name": "CORE_SOLR_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_PATH::"
-                },
-                {
-                    "name": "CORE_SOLR_PORT",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_PORT::"
-                },
-                {
-                    "name": "CORE_SOLR_PROTOCOL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_PROTOCOL::"
+                    "name": "CILOGON_PROVIDER_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_PROVIDER_URL::"
                 },
                 {
                     "name": "DB_HOST",
@@ -204,31 +162,19 @@
                 },
                 {
                     "name": "DB_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:rds!db-50fd61fd-8b23-49ce-9592-024f702f6a26-rdkXTG:password::"
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DB_PASSWORD::"
                 },
                 {
                     "name": "DB_USER",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:rds!db-50fd61fd-8b23-49ce-9592-024f702f6a26-rdkXTG:username::"
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DB_USER::"
                 },
                 {
-                    "name": "DHRI_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_ACCOUNT_LINK_URL::"
+                    "name": "DISABLE_MAILCHIMP",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DISABLE_MAILCHIMP::"
                 },
                 {
-                    "name": "DHRI_ENROLLMENT_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_ENROLLMENT_URL::"
-                },
-                {
-                    "name": "DHRI_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_ORCID_USER_ACCOUNT_LINK_URL::"
-                },
-                {
-                    "name": "DHRI_ROOT_BLOG_ID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_ROOT_BLOG_ID::"
-                },
-                {
-                    "name": "DHRI_SITE_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_SITE_URL::"
+                    "name": "DISABLE_WP_CRON",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DISABLE_WP_CRON::"
                 },
                 {
                     "name": "DOMAIN_NAME",
@@ -247,18 +193,6 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:GLOBAL_SUPER_ADMINS::"
                 },
                 {
-                    "name": "GOOGLE_IDENTITY_PROVIDER",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:GOOGLE_IDENTITY_PROVIDER::"
-                },
-                {
-                    "name": "GOOGLE_IDP_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:GOOGLE_IDP_URL::"
-                },
-                {
-                    "name": "GOOGLE_LOGIN_METHOD_SCOPE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:GOOGLE_LOGIN_METHOD_SCOPE::"
-                },
-                {
                     "name": "HASTAC_ACCOUNT_LINK_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HASTAC_ACCOUNT_LINK_URL::"
                 },
@@ -269,10 +203,6 @@
                 {
                     "name": "HASTAC_OPEN_ENROLLMENT_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HASTAC_OPEN_ENROLLMENT_URL::"
-                },
-                {
-                    "name": "HASTAC_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HASTAC_ORCID_USER_ACCOUNT_LINK_URL::"
                 },
                 {
                     "name": "HASTAC_ROOT_BLOG_ID",
@@ -291,22 +221,6 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_ENROLLMENT_URL::"
                 },
                 {
-                    "name": "HC_IDENTITY_PROVIDER",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_IDENTITY_PROVIDER::"
-                },
-                {
-                    "name": "HC_IDP_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_IDP_URL::"
-                },
-                {
-                    "name": "HC_LOGIN_METHOD_SCOPE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_LOGIN_METHOD_SCOPE::"
-                },
-                {
-                    "name": "HC_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_ORCID_USER_ACCOUNT_LINK_URL::"
-                },
-                {
                     "name": "HC_ROOT_BLOG_ID",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_ROOT_BLOG_ID::"
                 },
@@ -319,12 +233,28 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_SITE_URL::"
                 },
                 {
-                    "name": "HC_UPLOADS_BASE_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_UPLOADS_BASE_URL::"
+                    "name": "HUB_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HUB_ROOT_BLOG_ID::"
                 },
                 {
-                    "name": "IDP_ENTITY_ID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:IDP_ENTITY_ID::"
+                    "name": "HUMCORE_DEPOSITS_OPEN",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HUMCORE_DEPOSITS_OPEN::"
+                },
+                {
+                    "name": "INVENIO_API_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:INVENIO_API_KEY::"
+                },
+                {
+                    "name": "KC_404",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:KC_404::"
+                },
+                {
+                    "name": "KC_COMMAND_CONFIG_FILE",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:KC_COMMAND_CONFIG_FILE::"
+                },
+                {
+                    "name": "KC_TEST_USERS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:KC_TEST_USERS::"
                 },
                 {
                     "name": "LOGGED_IN_KEY",
@@ -339,28 +269,28 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:LOGIN_PATH::"
                 },
                 {
+                    "name": "MAILCHIMP_API_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MAILCHIMP_API_KEY::"
+                },
+                {
+                    "name": "MAILCHIMP_DC",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MAILCHIMP_DC::"
+                },
+                {
+                    "name": "MAILCHIMP_LIST_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MAILCHIMP_LIST_ID::"
+                },
+                {
+                    "name": "MAILCHIMP_NEWSLETTER_GROUP_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MAILCHIMP_NEWSLETTER_GROUP_ID::"
+                },
+                {
                     "name": "MLA_ACCOUNT_LINK_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_ACCOUNT_LINK_URL::"
                 },
                 {
                     "name": "MLA_ENROLLMENT_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_ENROLLMENT_URL::"
-                },
-                {
-                    "name": "MLA_IDENTITY_PROVIDER",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_IDENTITY_PROVIDER::"
-                },
-                {
-                    "name": "MLA_IDP_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_IDP_URL::"
-                },
-                {
-                    "name": "MLA_LOGIN_METHOD_SCOPE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_LOGIN_METHOD_SCOPE::"
-                },
-                {
-                    "name": "MLA_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_ORCID_USER_ACCOUNT_LINK_URL::"
                 },
                 {
                     "name": "MLA_ROOT_BLOG_ID",
@@ -399,20 +329,96 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:NONCE_SALT::"
                 },
                 {
+                    "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_EXPORTER_OTLP_ENDPOINT::"
+                },
+                {
+                    "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_EXPORTER_OTLP_PROTOCOL::"
+                },
+                {
+                    "name": "OTEL_PHP_AUTOLOAD_ENABLED",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_PHP_AUTOLOAD_ENABLED::"
+                },
+                {
+                    "name": "OTEL_PROPAGATORS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_PROPAGATORS::"
+                },
+                {
+                    "name": "OTEL_SERVICE_NAME",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_SERVICE_NAME::"
+                },
+                {
+                    "name": "OTEL_TRACES_EXPORTER",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_TRACES_EXPORTER::"
+                },
+                {
+                    "name": "PHP_MAX_EXECUTION_TIME",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PHP_MAX_EXECUTION_TIME::"
+                },
+                {
+                    "name": "PHP_MEMORY_LIMIT",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PHP_MEMORY_LIMIT::"
+                },
+                {
+                    "name": "PHP_POST_MAX_SIZE",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PHP_POST_MAX_SIZE::"
+                },
+                {
+                    "name": "PHP_UPLOAD_MAX_FILESIZE",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PHP_UPLOAD_MAX_FILESIZE::"
+                },
+                {
+                    "name": "PLUGIN_MONITOR_ALERT_EMAILS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PLUGIN_MONITOR_ALERT_EMAILS::"
+                },
+                {
+                    "name": "PM_MAX_CHILDREN",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_MAX_CHILDREN::"
+                },
+                {
+                    "name": "PM_MAX_REQUESTS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_MAX_REQUESTS::"
+                },
+                {
+                    "name": "PM_MAX_SPARE_SERVERS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_MAX_SPARE_SERVERS::"
+                },
+                {
+                    "name": "PM_MIN_SPARE_SERVERS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_MIN_SPARE_SERVERS::"
+                },
+                {
+                    "name": "PM_START_SERVERS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_START_SERVERS::"
+                },
+                {
+                    "name": "PROFILES_API_BEARER_TOKEN",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PROFILES_API_BEARER_TOKEN::"
+                },
+                {
+                    "name": "PROFILES_API_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PROFILES_API_URL::"
+                },
+                {
                     "name": "REDIS_HOST",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:REDIS_HOST::"
                 },
                 {
-                    "name": "REGISTRY_SERVER_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:REGISTRY_SERVER_URL::"
+                    "name": "RUN_CRON",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:RUN_CRON::"
                 },
                 {
-                    "name": "REGISTRY_SP_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:REGISTRY_SP_URL::"
+                    "name": "SAH_ACCOUNT_LINK_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SAH_ACCOUNT_LINK_URL::"
                 },
                 {
                     "name": "SAH_ENROLLMENT_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SAH_ENROLLMENT_URL::"
+                },
+                {
+                    "name": "SAH_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SAH_ROOT_BLOG_ID::"
                 },
                 {
                     "name": "SAH_SITE_URL",
@@ -431,6 +437,18 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SECURE_AUTH_SALT::"
                 },
                 {
+                    "name": "SOCSCI_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SOCSCI_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "STEMEDPLUS_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:STEMEDPLUS_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "STEM_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:STEM_ROOT_BLOG_ID::"
+                },
+                {
                     "name": "UP_ACCOUNT_LINK_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_ACCOUNT_LINK_URL::"
                 },
@@ -439,16 +457,24 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_ENROLLMENT_URL::"
                 },
                 {
-                    "name": "UP_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_ORCID_USER_ACCOUNT_LINK_URL::"
-                },
-                {
                     "name": "UP_ROOT_BLOG_ID",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_ROOT_BLOG_ID::"
                 },
                 {
                     "name": "UP_SITE_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_SITE_URL::"
+                },
+                {
+                    "name": "WORKS_API_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:WORKS_API_KEY::"
+                },
+                {
+                    "name": "WORKS_KNOWLEDGE_COMMONS_INSTANCE",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:WORKS_KNOWLEDGE_COMMONS_INSTANCE::"
+                },
+                {
+                    "name": "WORKS_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:WORKS_URL::"
                 },
                 {
                     "name": "WPCOM_API_KEY",
@@ -486,82 +512,53 @@
             "logConfiguration": {
                 "logDriver": "awslogs",
                 "options": {
+                    "awslogs-group": "/ecs/commons-wordpress-staging/app",
                     "awslogs-create-group": "true",
-                    "awslogs-group": "/ecs/commons-wordpress-staging",
                     "awslogs-region": "us-east-1",
                     "awslogs-stream-prefix": "ecs"
-                }
+                },
+                "secretOptions": []
             },
             "systemControls": []
         },
         {
             "name": "nginx",
-            "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-nginx:latest",
+            "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-nginx:staging",
             "cpu": 0,
             "links": [
                 "app"
             ],
             "portMappings": [
                 {
-                    "name": "nginx-80-tcp",
                     "containerPort": 80,
                     "hostPort": 80,
-                    "protocol": "tcp"
+                    "protocol": "tcp",
+                    "name": "nginx-80-tcp"
+                },
+                {
+                    "containerPort": 443,
+                    "hostPort": 443,
+                    "protocol": "tcp",
+                    "name": "nginx-443-tcp",
+                    "appProtocol": "http2"
                 }
             ],
             "essential": true,
-            "environment": [],
+            "environment": [
+                {
+                    "name": "ENV",
+                    "value": "/etc/environment"
+                }
+            ],
             "mountPoints": [
                 {
                     "sourceVolume": "media",
                     "containerPath": "/media",
                     "readOnly": false
-                }
-            ],
-            "volumesFrom": [
-                {
-                    "sourceContainer": "app",
-                    "readOnly": true
-                }
-            ],
-            "secrets": [
-                {
-                    "name": "CORE_FEDORA_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_HOST::"
                 },
                 {
-                    "name": "DOMAIN_NAME",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DOMAIN_NAME::"
-                }
-            ],
-            "dependsOn": [
-                {
-                    "containerName": "app",
-                    "condition": "START"
-                }
-            ],
-            "logConfiguration": {
-                "logDriver": "awslogs",
-                "options": {
-                    "awslogs-create-group": "true",
-                    "awslogs-group": "/ecs/commons-wordpress-staging",
-                    "awslogs-region": "us-east-1",
-                    "awslogs-stream-prefix": "ecs"
-                }
-            },
-            "systemControls": []
-        },
-        {
-            "name": "cron",
-            "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-cron",
-            "cpu": 0,
-            "portMappings": [],
-            "essential": true,
-            "environment": [],
-            "mountPoints": [
-                {
-                    "sourceVolume": "media",
-                    "containerPath": "/media",
+                    "sourceVolume": "content",
+                    "containerPath": "/content",
                     "readOnly": false
                 }
             ],
@@ -577,6 +574,14 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ADMIN_EMAIL::"
                 },
                 {
+                    "name": "AJS_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:AJS_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "AJS_SITE_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:AJS_SITE_URL::"
+                },
+                {
                     "name": "ARLISNA_ACCOUNT_LINK_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ARLISNA_ACCOUNT_LINK_URL::"
                 },
@@ -593,6 +598,22 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ARLISNA_SITE_URL::"
                 },
                 {
+                    "name": "ASEEES_ACCOUNT_LINK_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ASEEES_ACCOUNT_LINK_URL::"
+                },
+                {
+                    "name": "ASEEES_ENROLLMENT_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ASEEES_ENROLLMENT_URL::"
+                },
+                {
+                    "name": "ASEEES_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ASEEES_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "ASEEES_SITE_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:ASEEES_SITE_URL::"
+                },
+                {
                     "name": "AUTH_KEY",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:AUTH_KEY::"
                 },
@@ -601,16 +622,24 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:AUTH_SALT::"
                 },
                 {
-                    "name": "BPGES_DEBUG",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BPGES_DEBUG::"
-                },
-                {
-                    "name": "BPGES_DEBUG_LOG_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BPGES_DEBUG_LOG_PATH::"
+                    "name": "BP_RBE_DEBUG",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BP_RBE_DEBUG::"
                 },
                 {
                     "name": "BP_RBE_SPARKPOST_WEBHOOK_TOKEN",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BP_RBE_SPARKPOST_WEBHOOK_TOKEN::"
+                },
+                {
+                    "name": "BROKER_SILENT_SSO_ENABLED",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:BROKER_SILENT_SSO_ENABLED::"
+                },
+                {
+                    "name": "CAA_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CAA_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "CAA_SITE_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CAA_SITE_URL::"
                 },
                 {
                     "name": "CBOX_AUTH_API_KEY",
@@ -625,124 +654,40 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CBOX_AUTH_API_URL::"
                 },
                 {
-                    "name": "COMANAGE_API_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:COMANAGE_API_PASSWORD::"
+                    "name": "CC_INCREMENTAL_PROVISIONING_ENABLED",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CC_INCREMENTAL_PROVISIONING_ENABLED::"
                 },
                 {
-                    "name": "COMANAGE_API_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:COMANAGE_API_URL::"
+                    "name": "CC_SEARCH_ADMIN_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CC_SEARCH_ADMIN_KEY::"
                 },
                 {
-                    "name": "COMANAGE_API_USERNAME",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:COMANAGE_API_USERNAME::"
+                    "name": "CC_SEARCH_ENDPOINT",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CC_SEARCH_ENDPOINT::"
                 },
                 {
-                    "name": "CORE_DATACITE_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_HOST::"
+                    "name": "CC_SEARCH_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CC_SEARCH_KEY::"
                 },
                 {
-                    "name": "CORE_DATACITE_LOGIN",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_LOGIN::"
+                    "name": "CILOGON_CALLBACK_NEXT",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_CALLBACK_NEXT::"
                 },
                 {
-                    "name": "CORE_DATACITE_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PASSWORD::"
+                    "name": "CILOGON_CLIENT_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_CLIENT_ID::"
                 },
                 {
-                    "name": "CORE_DATACITE_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PATH::"
+                    "name": "CILOGON_CLIENT_SECRET",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_CLIENT_SECRET::"
                 },
                 {
-                    "name": "CORE_DATACITE_PORT",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PORT::"
+                    "name": "CILOGON_DEBUG",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_DEBUG::"
                 },
                 {
-                    "name": "CORE_DATACITE_PREFIX",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PREFIX::"
-                },
-                {
-                    "name": "CORE_DATACITE_PROTOCOL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PROTOCOL::"
-                },
-                {
-                    "name": "CORE_DATACITE_PROXY",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_DATACITE_PROXY::"
-                },
-                {
-                    "name": "CORE_FEDORA_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_HOST::"
-                },
-                {
-                    "name": "CORE_FEDORA_LOGIN",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_LOGIN::"
-                },
-                {
-                    "name": "CORE_FEDORA_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_PASSWORD::"
-                },
-                {
-                    "name": "CORE_FEDORA_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_PATH::"
-                },
-                {
-                    "name": "CORE_FEDORA_PORT",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_PORT::"
-                },
-                {
-                    "name": "CORE_FEDORA_PROTOCOL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_FEDORA_PROTOCOL::"
-                },
-                {
-                    "name": "CORE_HTTP_DEBUG",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_HTTP_DEBUG::"
-                },
-                {
-                    "name": "CORE_HUMCORE_COLLECTION_PID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_HUMCORE_COLLECTION_PID::"
-                },
-                {
-                    "name": "CORE_HUMCORE_NAMESPACE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_HUMCORE_NAMESPACE::"
-                },
-                {
-                    "name": "CORE_HUMCORE_TEMP_DIR",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_HUMCORE_TEMP_DIR::"
-                },
-                {
-                    "name": "CORE_OAI_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_OAI_HOST::"
-                },
-                {
-                    "name": "CORE_OAI_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_OAI_PATH::"
-                },
-                {
-                    "name": "CORE_OAI_PORT",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_OAI_PORT::"
-                },
-                {
-                    "name": "CORE_OAI_PROTOCOL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_OAI_PROTOCOL::"
-                },
-                {
-                    "name": "CORE_SOLR_CORE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_CORE::"
-                },
-                {
-                    "name": "CORE_SOLR_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_HOST::"
-                },
-                {
-                    "name": "CORE_SOLR_PATH",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_PATH::"
-                },
-                {
-                    "name": "CORE_SOLR_PORT",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_PORT::"
-                },
-                {
-                    "name": "CORE_SOLR_PROTOCOL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CORE_SOLR_PROTOCOL::"
+                    "name": "CILOGON_PROVIDER_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:CILOGON_PROVIDER_URL::"
                 },
                 {
                     "name": "DB_HOST",
@@ -754,35 +699,19 @@
                 },
                 {
                     "name": "DB_PASSWORD",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:rds!db-50fd61fd-8b23-49ce-9592-024f702f6a26-rdkXTG:password::"
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DB_PASSWORD::"
                 },
                 {
                     "name": "DB_USER",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:rds!db-50fd61fd-8b23-49ce-9592-024f702f6a26-rdkXTG:username::"
-                },
-                {
-                    "name": "DHRI_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_ACCOUNT_LINK_URL::"
-                },
-                {
-                    "name": "DHRI_ENROLLMENT_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_ENROLLMENT_URL::"
-                },
-                {
-                    "name": "DHRI_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_ORCID_USER_ACCOUNT_LINK_URL::"
-                },
-                {
-                    "name": "DHRI_ROOT_BLOG_ID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_ROOT_BLOG_ID::"
-                },
-                {
-                    "name": "DHRI_SITE_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DHRI_SITE_URL::"
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DB_USER::"
                 },
                 {
                     "name": "DISABLE_MAILCHIMP",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DISABLE_MAILCHIMP::"
+                },
+                {
+                    "name": "DISABLE_WP_CRON",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:DISABLE_WP_CRON::"
                 },
                 {
                     "name": "DOMAIN_NAME",
@@ -801,18 +730,6 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:GLOBAL_SUPER_ADMINS::"
                 },
                 {
-                    "name": "GOOGLE_IDENTITY_PROVIDER",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:GOOGLE_IDENTITY_PROVIDER::"
-                },
-                {
-                    "name": "GOOGLE_IDP_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:GOOGLE_IDP_URL::"
-                },
-                {
-                    "name": "GOOGLE_LOGIN_METHOD_SCOPE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:GOOGLE_LOGIN_METHOD_SCOPE::"
-                },
-                {
                     "name": "HASTAC_ACCOUNT_LINK_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HASTAC_ACCOUNT_LINK_URL::"
                 },
@@ -823,10 +740,6 @@
                 {
                     "name": "HASTAC_OPEN_ENROLLMENT_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HASTAC_OPEN_ENROLLMENT_URL::"
-                },
-                {
-                    "name": "HASTAC_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HASTAC_ORCID_USER_ACCOUNT_LINK_URL::"
                 },
                 {
                     "name": "HASTAC_ROOT_BLOG_ID",
@@ -845,22 +758,6 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_ENROLLMENT_URL::"
                 },
                 {
-                    "name": "HC_IDENTITY_PROVIDER",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_IDENTITY_PROVIDER::"
-                },
-                {
-                    "name": "HC_IDP_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_IDP_URL::"
-                },
-                {
-                    "name": "HC_LOGIN_METHOD_SCOPE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_LOGIN_METHOD_SCOPE::"
-                },
-                {
-                    "name": "HC_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_ORCID_USER_ACCOUNT_LINK_URL::"
-                },
-                {
                     "name": "HC_ROOT_BLOG_ID",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_ROOT_BLOG_ID::"
                 },
@@ -873,8 +770,28 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_SITE_URL::"
                 },
                 {
-                    "name": "HC_UPLOADS_BASE_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HC_UPLOADS_BASE_URL::"
+                    "name": "HUB_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HUB_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "HUMCORE_DEPOSITS_OPEN",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:HUMCORE_DEPOSITS_OPEN::"
+                },
+                {
+                    "name": "INVENIO_API_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:INVENIO_API_KEY::"
+                },
+                {
+                    "name": "KC_404",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:KC_404::"
+                },
+                {
+                    "name": "KC_COMMAND_CONFIG_FILE",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:KC_COMMAND_CONFIG_FILE::"
+                },
+                {
+                    "name": "KC_TEST_USERS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:KC_TEST_USERS::"
                 },
                 {
                     "name": "LOGGED_IN_KEY",
@@ -889,28 +806,28 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:LOGIN_PATH::"
                 },
                 {
+                    "name": "MAILCHIMP_API_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MAILCHIMP_API_KEY::"
+                },
+                {
+                    "name": "MAILCHIMP_DC",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MAILCHIMP_DC::"
+                },
+                {
+                    "name": "MAILCHIMP_LIST_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MAILCHIMP_LIST_ID::"
+                },
+                {
+                    "name": "MAILCHIMP_NEWSLETTER_GROUP_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MAILCHIMP_NEWSLETTER_GROUP_ID::"
+                },
+                {
                     "name": "MLA_ACCOUNT_LINK_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_ACCOUNT_LINK_URL::"
                 },
                 {
                     "name": "MLA_ENROLLMENT_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_ENROLLMENT_URL::"
-                },
-                {
-                    "name": "MLA_IDENTITY_PROVIDER",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_IDENTITY_PROVIDER::"
-                },
-                {
-                    "name": "MLA_IDP_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_IDP_URL::"
-                },
-                {
-                    "name": "MLA_LOGIN_METHOD_SCOPE",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_LOGIN_METHOD_SCOPE::"
-                },
-                {
-                    "name": "MLA_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:MLA_ORCID_USER_ACCOUNT_LINK_URL::"
                 },
                 {
                     "name": "MLA_ROOT_BLOG_ID",
@@ -949,20 +866,96 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:NONCE_SALT::"
                 },
                 {
+                    "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_EXPORTER_OTLP_ENDPOINT::"
+                },
+                {
+                    "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_EXPORTER_OTLP_PROTOCOL::"
+                },
+                {
+                    "name": "OTEL_PHP_AUTOLOAD_ENABLED",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_PHP_AUTOLOAD_ENABLED::"
+                },
+                {
+                    "name": "OTEL_PROPAGATORS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_PROPAGATORS::"
+                },
+                {
+                    "name": "OTEL_SERVICE_NAME",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_SERVICE_NAME::"
+                },
+                {
+                    "name": "OTEL_TRACES_EXPORTER",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:OTEL_TRACES_EXPORTER::"
+                },
+                {
+                    "name": "PHP_MAX_EXECUTION_TIME",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PHP_MAX_EXECUTION_TIME::"
+                },
+                {
+                    "name": "PHP_MEMORY_LIMIT",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PHP_MEMORY_LIMIT::"
+                },
+                {
+                    "name": "PHP_POST_MAX_SIZE",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PHP_POST_MAX_SIZE::"
+                },
+                {
+                    "name": "PHP_UPLOAD_MAX_FILESIZE",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PHP_UPLOAD_MAX_FILESIZE::"
+                },
+                {
+                    "name": "PLUGIN_MONITOR_ALERT_EMAILS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PLUGIN_MONITOR_ALERT_EMAILS::"
+                },
+                {
+                    "name": "PM_MAX_CHILDREN",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_MAX_CHILDREN::"
+                },
+                {
+                    "name": "PM_MAX_REQUESTS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_MAX_REQUESTS::"
+                },
+                {
+                    "name": "PM_MAX_SPARE_SERVERS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_MAX_SPARE_SERVERS::"
+                },
+                {
+                    "name": "PM_MIN_SPARE_SERVERS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_MIN_SPARE_SERVERS::"
+                },
+                {
+                    "name": "PM_START_SERVERS",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PM_START_SERVERS::"
+                },
+                {
+                    "name": "PROFILES_API_BEARER_TOKEN",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PROFILES_API_BEARER_TOKEN::"
+                },
+                {
+                    "name": "PROFILES_API_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:PROFILES_API_URL::"
+                },
+                {
                     "name": "REDIS_HOST",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:REDIS_HOST::"
                 },
                 {
-                    "name": "REGISTRY_SERVER_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:REGISTRY_SERVER_URL::"
+                    "name": "RUN_CRON",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:RUN_CRON::"
                 },
                 {
-                    "name": "REGISTRY_SP_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:REGISTRY_SP_URL::"
+                    "name": "SAH_ACCOUNT_LINK_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SAH_ACCOUNT_LINK_URL::"
                 },
                 {
                     "name": "SAH_ENROLLMENT_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SAH_ENROLLMENT_URL::"
+                },
+                {
+                    "name": "SAH_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SAH_ROOT_BLOG_ID::"
                 },
                 {
                     "name": "SAH_SITE_URL",
@@ -981,6 +974,18 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SECURE_AUTH_SALT::"
                 },
                 {
+                    "name": "SOCSCI_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:SOCSCI_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "STEMEDPLUS_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:STEMEDPLUS_ROOT_BLOG_ID::"
+                },
+                {
+                    "name": "STEM_ROOT_BLOG_ID",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:STEM_ROOT_BLOG_ID::"
+                },
+                {
                     "name": "UP_ACCOUNT_LINK_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_ACCOUNT_LINK_URL::"
                 },
@@ -989,16 +994,24 @@
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_ENROLLMENT_URL::"
                 },
                 {
-                    "name": "UP_ORCID_USER_ACCOUNT_LINK_URL",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_ORCID_USER_ACCOUNT_LINK_URL::"
-                },
-                {
                     "name": "UP_ROOT_BLOG_ID",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_ROOT_BLOG_ID::"
                 },
                 {
                     "name": "UP_SITE_URL",
                     "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:UP_SITE_URL::"
+                },
+                {
+                    "name": "WORKS_API_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:WORKS_API_KEY::"
+                },
+                {
+                    "name": "WORKS_KNOWLEDGE_COMMONS_INSTANCE",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:WORKS_KNOWLEDGE_COMMONS_INSTANCE::"
+                },
+                {
+                    "name": "WORKS_URL",
+                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:staging/secrets.env-yBwEnK:WORKS_URL::"
                 },
                 {
                     "name": "WPCOM_API_KEY",
@@ -1036,15 +1049,17 @@
             "logConfiguration": {
                 "logDriver": "awslogs",
                 "options": {
+                    "awslogs-group": "/ecs/commons-wordpress-staging/nginx",
                     "awslogs-create-group": "true",
-                    "awslogs-group": "/ecs/commons-wordpress-staging",
                     "awslogs-region": "us-east-1",
                     "awslogs-stream-prefix": "ecs"
-                }
+                },
+                "secretOptions": []
             },
             "systemControls": []
         }
     ],
+    "taskRoleArn": "arn:aws:iam::755997884632:role/ecsTaskExecutionRole",
     "executionRoleArn": "arn:aws:iam::755997884632:role/ecsTaskExecutionRole",
     "networkMode": "bridge",
     "volumes": [
@@ -1056,6 +1071,13 @@
             }
         },
         {
+            "name": "content",
+            "efsVolumeConfiguration": {
+                "fileSystemId": "fs-01cdd2e3f9a83ada2",
+                "rootDirectory": "/"
+            }
+        },
+        {
             "name": "commons-app",
             "dockerVolumeConfiguration": {
                 "scope": "task",
@@ -1063,13 +1085,28 @@
             }
         }
     ],
+    "placementConstraints": [],
     "requiresCompatibilities": [
         "EC2"
     ],
-    "cpu": "1024",
-    "memory": "3072",
+    "cpu": "1536",
+    "memory": "6144",
     "runtimePlatform": {
         "cpuArchitecture": "ARM64",
         "operatingSystemFamily": "LINUX"
-    }
+    },
+    "tags": [
+        {
+            "key": "application",
+            "value": "kc"
+        },
+        {
+            "key": "changelog",
+            "value": "Update resources"
+        },
+        {
+            "key": "environment",
+            "value": "staging"
+        }
+    ]
 }

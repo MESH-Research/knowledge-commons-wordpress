@@ -1,194 +1,1056 @@
 {
-    "family": "commons-wordpress-dev-app",
-    "containerDefinitions": [
+  "family": "commons-wordpress-dev-app",
+  "containerDefinitions": [
+    {
+      "name": "app",
+      "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-app:dev",
+      "cpu": 0,
+      "portMappings": [],
+      "essential": true,
+      "environment": [
         {
-            "name": "app",
-            "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-app:dev",
-            "cpu": 0,
-            "portMappings": [],
-            "essential": true,
-            "environment": [
-                {
-                    "name": "ENV",
-                    "value": "/etc/environment"
-                }
-            ],
-            "mountPoints": [
-                {
-                    "sourceVolume": "commons-app",
-                    "containerPath": "/app",
-                    "readOnly": false
-                },
-                {
-                    "sourceVolume": "media",
-                    "containerPath": "/media",
-                    "readOnly": false
-                },
-                {
-                    "sourceVolume": "content",
-                    "containerPath": "/content",
-                    "readOnly": false
-                }
-            ],
-            "volumesFrom": [],
-            "secrets": [
-                {
-                    "name": "AWS_ACCESS_KEY_ID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_ACCESS_KEY_ID::"
-                },
-                {
-                    "name": "AWS_ACCOUNT_ID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_ACCOUNT_ID::"
-                },
-                {
-                    "name": "AWS_REGION",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_REGION::"
-                },
-                {
-                    "name": "AWS_SECRETS_ARN",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_SECRETS_ARN::"
-                },
-                {
-                    "name": "AWS_SECRET_ACCESS_KEY",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_SECRET_ACCESS_KEY::"
-                }
-            ],
-            "logConfiguration": {
-                "logDriver": "awslogs",
-                "options": {
-                    "awslogs-group": "/ecs/commons-wordpress-dev",
-                    "awslogs-create-group": "true",
-                    "awslogs-region": "us-east-1",
-                    "awslogs-stream-prefix": "ecs"
-                },
-                "secretOptions": []
-            },
-            "systemControls": []
-        },
-        {
-            "name": "nginx",
-            "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-nginx:dev",
-            "cpu": 0,
-            "links": [
-                "app"
-            ],
-            "portMappings": [
-                {
-                    "name": "nginx-80-tcp",
-                    "containerPort": 80,
-                    "hostPort": 80,
-                    "protocol": "tcp"
-                },
-                {
-                    "name": "nginx-443-tcp",
-                    "containerPort": 443,
-                    "hostPort": 443,
-                    "protocol": "tcp",
-                    "appProtocol": "http2"
-                }
-            ],
-            "essential": true,
-            "environment": [
-                {
-                    "name": "ENV",
-                    "value": "/etc/environment"
-                }
-            ],
-            "mountPoints": [
-                {
-                    "sourceVolume": "media",
-                    "containerPath": "/media",
-                    "readOnly": false
-                },
-                {
-                    "sourceVolume": "content",
-                    "containerPath": "/content",
-                    "readOnly": false
-                }
-            ],
-            "volumesFrom": [
-                {
-                    "sourceContainer": "app",
-                    "readOnly": true
-                }
-            ],
-            "secrets": [
-                {
-                    "name": "AWS_ACCESS_KEY_ID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_ACCESS_KEY_ID::"
-                },
-                {
-                    "name": "AWS_ACCOUNT_ID",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_ACCOUNT_ID::"
-                },
-                {
-                    "name": "AWS_REGION",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_REGION::"
-                },
-                {
-                    "name": "AWS_SECRETS_ARN",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_SECRETS_ARN::"
-                },
-                {
-                    "name": "AWS_SECRET_ACCESS_KEY",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AWS_SECRET_ACCESS_KEY::"
-                },
-                {
-                    "name": "CORE_FEDORA_HOST",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CORE_FEDORA_HOST::"
-                },
-                {
-                    "name": "DOMAIN_NAME",
-                    "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DOMAIN_NAME::"
-                }
-            ],
-            "logConfiguration": {
-                "logDriver": "awslogs",
-                "options": {
-                    "awslogs-group": "/ecs/commons-wordpress-dev",
-                    "awslogs-create-group": "true",
-                    "awslogs-region": "us-east-1",
-                    "awslogs-stream-prefix": "ecs"
-                },
-                "secretOptions": []
-            },
-            "systemControls": []
+          "name": "ENV",
+          "value": "/etc/environment"
         }
-    ],
-    "taskRoleArn": "arn:aws:iam::755997884632:role/ecsTaskExecutionRole",
-    "executionRoleArn": "arn:aws:iam::755997884632:role/ecsTaskExecutionRole",
-    "networkMode": "bridge",
-    "volumes": [
+      ],
+      "mountPoints": [
         {
-            "name": "media",
-            "efsVolumeConfiguration": {
-                "fileSystemId": "fs-08928dc9301c040f1",
-                "rootDirectory": "/"
-            }
+          "sourceVolume": "commons-app",
+          "containerPath": "/app",
+          "readOnly": false
         },
         {
-            "name": "content",
-            "efsVolumeConfiguration": {
-                "fileSystemId": "fs-01cdd2e3f9a83ada2",
-                "rootDirectory": "/"
-            }
+          "sourceVolume": "media",
+          "containerPath": "/media",
+          "readOnly": false
         },
         {
-            "name": "commons-app",
-            "dockerVolumeConfiguration": {
-                "scope": "task",
-                "driver": "local"
-            }
+          "sourceVolume": "content",
+          "containerPath": "/content",
+          "readOnly": false
         }
-    ],
-    "placementConstraints": [],
-    "requiresCompatibilities": [
-        "EC2"
-    ],
-    "cpu": "2048",
-    "memory": "10240",
-    "runtimePlatform": {
-        "cpuArchitecture": "ARM64",
-        "operatingSystemFamily": "LINUX"
+      ],
+      "volumesFrom": [],
+      "secrets": [
+        {
+          "name": "ADMIN_EMAIL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ADMIN_EMAIL::"
+        },
+        {
+          "name": "AJS_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AJS_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "AJS_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AJS_SITE_URL::"
+        },
+        {
+          "name": "ARLISNA_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ARLISNA_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "ARLISNA_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ARLISNA_ENROLLMENT_URL::"
+        },
+        {
+          "name": "ARLISNA_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ARLISNA_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "ARLISNA_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ARLISNA_SITE_URL::"
+        },
+        {
+          "name": "ASEEES_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ASEEES_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "ASEEES_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ASEEES_ENROLLMENT_URL::"
+        },
+        {
+          "name": "ASEEES_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ASEEES_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "ASEEES_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ASEEES_SITE_URL::"
+        },
+        {
+          "name": "AUTH_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AUTH_KEY::"
+        },
+        {
+          "name": "AUTH_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AUTH_SALT::"
+        },
+        {
+          "name": "BP_RBE_SPARKPOST_WEBHOOK_TOKEN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:BP_RBE_SPARKPOST_WEBHOOK_TOKEN::"
+        },
+        {
+          "name": "BROKER_SILENT_SSO_ENABLED",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:BROKER_SILENT_SSO_ENABLED::"
+        },
+        {
+          "name": "CAA_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CAA_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "CAA_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CAA_SITE_URL::"
+        },
+        {
+          "name": "CBOX_AUTH_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CBOX_AUTH_API_KEY::"
+        },
+        {
+          "name": "CBOX_AUTH_API_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CBOX_AUTH_API_SECRET::"
+        },
+        {
+          "name": "CBOX_AUTH_API_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CBOX_AUTH_API_URL::"
+        },
+        {
+          "name": "CC_INCREMENTAL_PROVISIONING_ENABLED",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CC_INCREMENTAL_PROVISIONING_ENABLED::"
+        },
+        {
+          "name": "CC_SEARCH_ADMIN_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CC_SEARCH_ADMIN_KEY::"
+        },
+        {
+          "name": "CC_SEARCH_ENDPOINT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CC_SEARCH_ENDPOINT::"
+        },
+        {
+          "name": "CC_SEARCH_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CC_SEARCH_KEY::"
+        },
+        {
+          "name": "CILOGON_CALLBACK_NEXT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_CALLBACK_NEXT::"
+        },
+        {
+          "name": "CILOGON_CLIENT_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_CLIENT_ID::"
+        },
+        {
+          "name": "CILOGON_CLIENT_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_CLIENT_SECRET::"
+        },
+        {
+          "name": "CILOGON_DEBUG",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_DEBUG::"
+        },
+        {
+          "name": "CILOGON_PROVIDER_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_PROVIDER_URL::"
+        },
+        {
+          "name": "DB_HOST",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DB_HOST::"
+        },
+        {
+          "name": "DB_NAME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DB_NAME::"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DB_PASSWORD::"
+        },
+        {
+          "name": "DB_USER",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DB_USER::"
+        },
+        {
+          "name": "DISABLE_MAILCHIMP",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DISABLE_MAILCHIMP::"
+        },
+        {
+          "name": "DOMAIN_NAME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DOMAIN_NAME::"
+        },
+        {
+          "name": "EP_HOST",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:EP_HOST::"
+        },
+        {
+          "name": "GLOBAL_SMTP_FROM",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:GLOBAL_SMTP_FROM::"
+        },
+        {
+          "name": "GLOBAL_SUPER_ADMINS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:GLOBAL_SUPER_ADMINS::"
+        },
+        {
+          "name": "HASTAC_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HASTAC_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "HASTAC_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HASTAC_ENROLLMENT_URL::"
+        },
+        {
+          "name": "HASTAC_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HASTAC_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "HASTAC_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HASTAC_SITE_URL::"
+        },
+        {
+          "name": "HC_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "HC_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_ENROLLMENT_URL::"
+        },
+        {
+          "name": "HC_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "HC_SITE_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_SITE_ID::"
+        },
+        {
+          "name": "HC_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_SITE_URL::"
+        },
+        {
+          "name": "HUMCORE_DEPOSITS_OPEN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HUMCORE_DEPOSITS_OPEN::"
+        },
+        {
+          "name": "INVENIO_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:INVENIO_API_KEY::"
+        },
+        {
+          "name": "KC_404",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:KC_404::"
+        },
+        {
+          "name": "KC_COMMAND_CONFIG_FILE",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:KC_COMMAND_CONFIG_FILE::"
+        },
+        {
+          "name": "KC_TEST_USERS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:KC_TEST_USERS::"
+        },
+        {
+          "name": "LOGGED_IN_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:LOGGED_IN_KEY::"
+        },
+        {
+          "name": "LOGGED_IN_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:LOGGED_IN_SALT::"
+        },
+        {
+          "name": "LOGIN_PATH",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:LOGIN_PATH::"
+        },
+        {
+          "name": "MAILCHIMP_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MAILCHIMP_API_KEY::"
+        },
+        {
+          "name": "MAILCHIMP_DC",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MAILCHIMP_DC::"
+        },
+        {
+          "name": "MAILCHIMP_LIST_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MAILCHIMP_LIST_ID::"
+        },
+        {
+          "name": "MAILCHIMP_NEWSLETTER_GROUP_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MAILCHIMP_NEWSLETTER_GROUP_ID::"
+        },
+        {
+          "name": "MLA_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MLA_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "MLA_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MLA_ENROLLMENT_URL::"
+        },
+        {
+          "name": "MLA_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MLA_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "MLA_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MLA_SITE_URL::"
+        },
+        {
+          "name": "MSU_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "MSU_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_ENROLLMENT_URL::"
+        },
+        {
+          "name": "MSU_MAPPED_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_MAPPED_URL::"
+        },
+        {
+          "name": "MSU_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "MSU_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_SITE_URL::"
+        },
+        {
+          "name": "NONCE_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:NONCE_KEY::"
+        },
+        {
+          "name": "NONCE_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:NONCE_SALT::"
+        },
+        {
+          "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_EXPORTER_OTLP_ENDPOINT::"
+        },
+        {
+          "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_EXPORTER_OTLP_PROTOCOL::"
+        },
+        {
+          "name": "OTEL_PHP_AUTOLOAD_ENABLED",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_PHP_AUTOLOAD_ENABLED::"
+        },
+        {
+          "name": "OTEL_PROPAGATORS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_PROPAGATORS::"
+        },
+        {
+          "name": "OTEL_SERVICE_NAME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_SERVICE_NAME::"
+        },
+        {
+          "name": "OTEL_TRACES_EXPORTER",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_TRACES_EXPORTER::"
+        },
+        {
+          "name": "PHP_MAX_EXECUTION_TIME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PHP_MAX_EXECUTION_TIME::"
+        },
+        {
+          "name": "PHP_MEMORY_LIMIT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PHP_MEMORY_LIMIT::"
+        },
+        {
+          "name": "PHP_UPLOAD_MAX_FILESIZE",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PHP_UPLOAD_MAX_FILESIZE::"
+        },
+        {
+          "name": "PLUGIN_MONITOR_ALERT_EMAILS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PLUGIN_MONITOR_ALERT_EMAILS::"
+        },
+        {
+          "name": "PM_MAX_CHILDREN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_MAX_CHILDREN::"
+        },
+        {
+          "name": "PM_MAX_REQUESTS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_MAX_REQUESTS::"
+        },
+        {
+          "name": "PM_MAX_SPARE_SERVERS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_MAX_SPARE_SERVERS::"
+        },
+        {
+          "name": "PM_MIN_SPARE_SERVERS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_MIN_SPARE_SERVERS::"
+        },
+        {
+          "name": "PM_START_SERVERS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_START_SERVERS::"
+        },
+        {
+          "name": "PROFILES_API_BEARER_TOKEN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PROFILES_API_BEARER_TOKEN::"
+        },
+        {
+          "name": "PROFILES_API_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PROFILES_API_URL::"
+        },
+        {
+          "name": "REDIS_HOST",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:REDIS_HOST::"
+        },
+        {
+          "name": "RUN_CRON",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:RUN_CRON::"
+        },
+        {
+          "name": "SAH_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SAH_ENROLLMENT_URL::"
+        },
+        {
+          "name": "SAH_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SAH_SITE_URL::"
+        },
+        {
+          "name": "SATOSA_SERVER_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SATOSA_SERVER_URL::"
+        },
+        {
+          "name": "SECURE_AUTH_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SECURE_AUTH_KEY::"
+        },
+        {
+          "name": "SECURE_AUTH_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SECURE_AUTH_SALT::"
+        },
+        {
+          "name": "STEMEDPLUS_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:STEMEDPLUS_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "UP_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:UP_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "UP_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:UP_ENROLLMENT_URL::"
+        },
+        {
+          "name": "UP_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:UP_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "UP_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:UP_SITE_URL::"
+        },
+        {
+          "name": "WORKS_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WORKS_API_KEY::"
+        },
+        {
+          "name": "WORKS_KNOWLEDGE_COMMONS_INSTANCE",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WORKS_KNOWLEDGE_COMMONS_INSTANCE::"
+        },
+        {
+          "name": "WORKS_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WORKS_URL::"
+        },
+        {
+          "name": "WPCOM_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WPCOM_API_KEY::"
+        },
+        {
+          "name": "WP_CACHE_KEY_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_CACHE_KEY_SALT::"
+        },
+        {
+          "name": "WP_DOMAIN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_DOMAIN::"
+        },
+        {
+          "name": "WP_ENV",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_ENV::"
+        },
+        {
+          "name": "WP_HOME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_HOME::"
+        },
+        {
+          "name": "WP_LOGS_DIR",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_LOGS_DIR::"
+        },
+        {
+          "name": "WP_REDIS_HOST",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_REDIS_HOST::"
+        },
+        {
+          "name": "WP_SITEURL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_SITEURL::"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/commons-wordpress-dev",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "REQUEST_METHOD=GET SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 90
+      },
+      "systemControls": []
+    },
+    {
+      "name": "nginx",
+      "image": "755997884632.dkr.ecr.us-east-1.amazonaws.com/commons-wordpress-nginx:dev",
+      "cpu": 0,
+      "links": [
+        "app"
+      ],
+      "portMappings": [
+        {
+          "containerPort": 80,
+          "hostPort": 80,
+          "protocol": "tcp",
+          "name": "nginx-80-tcp"
+        },
+        {
+          "containerPort": 443,
+          "hostPort": 443,
+          "protocol": "tcp",
+          "name": "nginx-443-tcp",
+          "appProtocol": "http2"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "ENV",
+          "value": "/etc/environment"
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "media",
+          "containerPath": "/media",
+          "readOnly": false
+        },
+        {
+          "sourceVolume": "content",
+          "containerPath": "/content",
+          "readOnly": false
+        }
+      ],
+      "volumesFrom": [
+        {
+          "sourceContainer": "app",
+          "readOnly": true
+        }
+      ],
+      "secrets": [
+        {
+          "name": "ADMIN_EMAIL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ADMIN_EMAIL::"
+        },
+        {
+          "name": "AJS_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AJS_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "AJS_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AJS_SITE_URL::"
+        },
+        {
+          "name": "ARLISNA_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ARLISNA_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "ARLISNA_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ARLISNA_ENROLLMENT_URL::"
+        },
+        {
+          "name": "ARLISNA_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ARLISNA_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "ARLISNA_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ARLISNA_SITE_URL::"
+        },
+        {
+          "name": "ASEEES_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ASEEES_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "ASEEES_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ASEEES_ENROLLMENT_URL::"
+        },
+        {
+          "name": "ASEEES_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ASEEES_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "ASEEES_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:ASEEES_SITE_URL::"
+        },
+        {
+          "name": "AUTH_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AUTH_KEY::"
+        },
+        {
+          "name": "AUTH_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:AUTH_SALT::"
+        },
+        {
+          "name": "BP_RBE_SPARKPOST_WEBHOOK_TOKEN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:BP_RBE_SPARKPOST_WEBHOOK_TOKEN::"
+        },
+        {
+          "name": "BROKER_SILENT_SSO_ENABLED",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:BROKER_SILENT_SSO_ENABLED::"
+        },
+        {
+          "name": "CAA_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CAA_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "CAA_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CAA_SITE_URL::"
+        },
+        {
+          "name": "CBOX_AUTH_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CBOX_AUTH_API_KEY::"
+        },
+        {
+          "name": "CBOX_AUTH_API_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CBOX_AUTH_API_SECRET::"
+        },
+        {
+          "name": "CBOX_AUTH_API_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CBOX_AUTH_API_URL::"
+        },
+        {
+          "name": "CC_INCREMENTAL_PROVISIONING_ENABLED",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CC_INCREMENTAL_PROVISIONING_ENABLED::"
+        },
+        {
+          "name": "CC_SEARCH_ADMIN_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CC_SEARCH_ADMIN_KEY::"
+        },
+        {
+          "name": "CC_SEARCH_ENDPOINT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CC_SEARCH_ENDPOINT::"
+        },
+        {
+          "name": "CC_SEARCH_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CC_SEARCH_KEY::"
+        },
+        {
+          "name": "CILOGON_CALLBACK_NEXT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_CALLBACK_NEXT::"
+        },
+        {
+          "name": "CILOGON_CLIENT_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_CLIENT_ID::"
+        },
+        {
+          "name": "CILOGON_CLIENT_SECRET",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_CLIENT_SECRET::"
+        },
+        {
+          "name": "CILOGON_DEBUG",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_DEBUG::"
+        },
+        {
+          "name": "CILOGON_PROVIDER_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:CILOGON_PROVIDER_URL::"
+        },
+        {
+          "name": "DB_HOST",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DB_HOST::"
+        },
+        {
+          "name": "DB_NAME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DB_NAME::"
+        },
+        {
+          "name": "DB_PASSWORD",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DB_PASSWORD::"
+        },
+        {
+          "name": "DB_USER",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DB_USER::"
+        },
+        {
+          "name": "DISABLE_MAILCHIMP",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DISABLE_MAILCHIMP::"
+        },
+        {
+          "name": "DOMAIN_NAME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:DOMAIN_NAME::"
+        },
+        {
+          "name": "EP_HOST",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:EP_HOST::"
+        },
+        {
+          "name": "GLOBAL_SMTP_FROM",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:GLOBAL_SMTP_FROM::"
+        },
+        {
+          "name": "GLOBAL_SUPER_ADMINS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:GLOBAL_SUPER_ADMINS::"
+        },
+        {
+          "name": "HASTAC_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HASTAC_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "HASTAC_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HASTAC_ENROLLMENT_URL::"
+        },
+        {
+          "name": "HASTAC_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HASTAC_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "HASTAC_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HASTAC_SITE_URL::"
+        },
+        {
+          "name": "HC_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "HC_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_ENROLLMENT_URL::"
+        },
+        {
+          "name": "HC_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "HC_SITE_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_SITE_ID::"
+        },
+        {
+          "name": "HC_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HC_SITE_URL::"
+        },
+        {
+          "name": "HUMCORE_DEPOSITS_OPEN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:HUMCORE_DEPOSITS_OPEN::"
+        },
+        {
+          "name": "INVENIO_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:INVENIO_API_KEY::"
+        },
+        {
+          "name": "KC_404",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:KC_404::"
+        },
+        {
+          "name": "KC_COMMAND_CONFIG_FILE",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:KC_COMMAND_CONFIG_FILE::"
+        },
+        {
+          "name": "KC_TEST_USERS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:KC_TEST_USERS::"
+        },
+        {
+          "name": "LOGGED_IN_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:LOGGED_IN_KEY::"
+        },
+        {
+          "name": "LOGGED_IN_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:LOGGED_IN_SALT::"
+        },
+        {
+          "name": "LOGIN_PATH",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:LOGIN_PATH::"
+        },
+        {
+          "name": "MAILCHIMP_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MAILCHIMP_API_KEY::"
+        },
+        {
+          "name": "MAILCHIMP_DC",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MAILCHIMP_DC::"
+        },
+        {
+          "name": "MAILCHIMP_LIST_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MAILCHIMP_LIST_ID::"
+        },
+        {
+          "name": "MAILCHIMP_NEWSLETTER_GROUP_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MAILCHIMP_NEWSLETTER_GROUP_ID::"
+        },
+        {
+          "name": "MLA_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MLA_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "MLA_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MLA_ENROLLMENT_URL::"
+        },
+        {
+          "name": "MLA_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MLA_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "MLA_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MLA_SITE_URL::"
+        },
+        {
+          "name": "MSU_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "MSU_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_ENROLLMENT_URL::"
+        },
+        {
+          "name": "MSU_MAPPED_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_MAPPED_URL::"
+        },
+        {
+          "name": "MSU_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "MSU_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:MSU_SITE_URL::"
+        },
+        {
+          "name": "NONCE_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:NONCE_KEY::"
+        },
+        {
+          "name": "NONCE_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:NONCE_SALT::"
+        },
+        {
+          "name": "OTEL_EXPORTER_OTLP_ENDPOINT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_EXPORTER_OTLP_ENDPOINT::"
+        },
+        {
+          "name": "OTEL_EXPORTER_OTLP_PROTOCOL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_EXPORTER_OTLP_PROTOCOL::"
+        },
+        {
+          "name": "OTEL_PHP_AUTOLOAD_ENABLED",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_PHP_AUTOLOAD_ENABLED::"
+        },
+        {
+          "name": "OTEL_PROPAGATORS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_PROPAGATORS::"
+        },
+        {
+          "name": "OTEL_SERVICE_NAME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_SERVICE_NAME::"
+        },
+        {
+          "name": "OTEL_TRACES_EXPORTER",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:OTEL_TRACES_EXPORTER::"
+        },
+        {
+          "name": "PHP_MAX_EXECUTION_TIME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PHP_MAX_EXECUTION_TIME::"
+        },
+        {
+          "name": "PHP_MEMORY_LIMIT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PHP_MEMORY_LIMIT::"
+        },
+        {
+          "name": "PHP_UPLOAD_MAX_FILESIZE",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PHP_UPLOAD_MAX_FILESIZE::"
+        },
+        {
+          "name": "PLUGIN_MONITOR_ALERT_EMAILS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PLUGIN_MONITOR_ALERT_EMAILS::"
+        },
+        {
+          "name": "PM_MAX_CHILDREN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_MAX_CHILDREN::"
+        },
+        {
+          "name": "PM_MAX_REQUESTS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_MAX_REQUESTS::"
+        },
+        {
+          "name": "PM_MAX_SPARE_SERVERS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_MAX_SPARE_SERVERS::"
+        },
+        {
+          "name": "PM_MIN_SPARE_SERVERS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_MIN_SPARE_SERVERS::"
+        },
+        {
+          "name": "PM_START_SERVERS",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PM_START_SERVERS::"
+        },
+        {
+          "name": "PROFILES_API_BEARER_TOKEN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PROFILES_API_BEARER_TOKEN::"
+        },
+        {
+          "name": "PROFILES_API_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:PROFILES_API_URL::"
+        },
+        {
+          "name": "REDIS_HOST",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:REDIS_HOST::"
+        },
+        {
+          "name": "RUN_CRON",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:RUN_CRON::"
+        },
+        {
+          "name": "SAH_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SAH_ENROLLMENT_URL::"
+        },
+        {
+          "name": "SAH_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SAH_SITE_URL::"
+        },
+        {
+          "name": "SATOSA_SERVER_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SATOSA_SERVER_URL::"
+        },
+        {
+          "name": "SECURE_AUTH_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SECURE_AUTH_KEY::"
+        },
+        {
+          "name": "SECURE_AUTH_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:SECURE_AUTH_SALT::"
+        },
+        {
+          "name": "STEMEDPLUS_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:STEMEDPLUS_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "UP_ACCOUNT_LINK_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:UP_ACCOUNT_LINK_URL::"
+        },
+        {
+          "name": "UP_ENROLLMENT_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:UP_ENROLLMENT_URL::"
+        },
+        {
+          "name": "UP_ROOT_BLOG_ID",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:UP_ROOT_BLOG_ID::"
+        },
+        {
+          "name": "UP_SITE_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:UP_SITE_URL::"
+        },
+        {
+          "name": "WORKS_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WORKS_API_KEY::"
+        },
+        {
+          "name": "WORKS_KNOWLEDGE_COMMONS_INSTANCE",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WORKS_KNOWLEDGE_COMMONS_INSTANCE::"
+        },
+        {
+          "name": "WORKS_URL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WORKS_URL::"
+        },
+        {
+          "name": "WPCOM_API_KEY",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WPCOM_API_KEY::"
+        },
+        {
+          "name": "WP_CACHE_KEY_SALT",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_CACHE_KEY_SALT::"
+        },
+        {
+          "name": "WP_DOMAIN",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_DOMAIN::"
+        },
+        {
+          "name": "WP_ENV",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_ENV::"
+        },
+        {
+          "name": "WP_HOME",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_HOME::"
+        },
+        {
+          "name": "WP_LOGS_DIR",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_LOGS_DIR::"
+        },
+        {
+          "name": "WP_REDIS_HOST",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_REDIS_HOST::"
+        },
+        {
+          "name": "WP_SITEURL",
+          "valueFrom": "arn:aws:secretsmanager:us-east-1:755997884632:secret:dev/secrets.env-IjR4kB:WP_SITEURL::"
+        }
+      ],
+      "dependsOn": [
+        {
+          "containerName": "app",
+          "condition": "HEALTHY"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/commons-wordpress-dev",
+          "awslogs-create-group": "true",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      },
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "wget -q -T 4 -O /dev/null http://127.0.0.1/healthz || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      },
+      "systemControls": []
     }
+  ],
+  "taskRoleArn": "arn:aws:iam::755997884632:role/ecsTaskExecutionRole",
+  "executionRoleArn": "arn:aws:iam::755997884632:role/ecsTaskExecutionRole",
+  "networkMode": "bridge",
+  "volumes": [
+    {
+      "name": "media",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "fs-08928dc9301c040f1",
+        "rootDirectory": "/"
+      }
+    },
+    {
+      "name": "content",
+      "efsVolumeConfiguration": {
+        "fileSystemId": "fs-01cdd2e3f9a83ada2",
+        "rootDirectory": "/"
+      }
+    },
+    {
+      "name": "commons-app",
+      "dockerVolumeConfiguration": {
+        "scope": "task",
+        "driver": "local"
+      }
+    }
+  ],
+  "placementConstraints": [],
+  "requiresCompatibilities": [
+    "EC2"
+  ],
+  "cpu": "3584",
+  "memory": "13312",
+  "runtimePlatform": {
+    "cpuArchitecture": "ARM64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "tags": [
+    {
+      "key": "changelog",
+      "value": "Scaled down resources to accommodate m9g.xlarge instance type"
+    }
+  ]
 }
