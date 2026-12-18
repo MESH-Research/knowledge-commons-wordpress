@@ -3,7 +3,8 @@
 
 ARG BASE_IMAGE=base
 
-FROM php:8.5.13-fpm-alpine3.24 AS base
+# FROM php:8.5.12-fpm-alpine3.24 AS base
+FROM php:8.5.14-fpm-alpine3.24 AS base
 
 WORKDIR /app
 RUN chown -R www-data:www-data /app
@@ -158,6 +159,10 @@ RUN --mount=type=cache,target=/home/www-data/.composer/cache,uid=82,gid=82 \
 #    cd /app/plugins/wp-graphql-tax-query/ && php -d default_socket_timeout=30000 $(which composer) install --no-dev --no-interaction --no-progress --no-scripts --optimize-autoloader && \
 #    cd /app/themes/learningspace/ && php -d default_socket_timeout=30000 $(which composer) install --no-dev --no-interaction --no-progress --no-scripts --optimize-autoloader && \
     cd /app/plugins/hc-styles/ && php -d default_socket_timeout=30000 $(which composer) install --no-dev --no-interaction --no-progress --no-scripts --optimize-autoloader
+
+RUN cd /app/site/web/app/plugins/bp-rbe-inbound-forum-attachments \
+&& composer config --no-plugins allow-plugins.composer/installers true \
+&& composer install --no-dev --optimize-autoloader --no-interaction
 
 # --- npm builds for composer-installed packages (cached with composer layer) ---
 RUN --mount=type=cache,target=/home/www-data/.npm,uid=82,gid=82 \
