@@ -6,6 +6,10 @@
 # version with commitizen, tags the image with that version (and :latest),
 # and — only after both image pushes succeed — commits and pushes the
 # version bump back to main so a failed build never strands a bump.
+#
+# On dev/staging/production, once both images are pushed, the branch's task
+# definition templates (config/<branch>/task-definition*) are registered in
+# ECS as new revisions pinned to this build's image tag.
 
 on:
   push:
@@ -315,6 +319,75 @@ jobs:
               >/dev/null 2>&1 \
               && echo "  + applied tag :$tag to app cache" \
               || echo "  · tag :$tag already on this manifest (no-op)"
+          done
+
+  register-task-definitions:
+    name: Register task definitions
+    runs-on: ubuntu-24.04-arm
+    # Waits for both image pushes, so a registered revision never names an
+    # image that is not in the registry.
+    needs: [prepare-version, build-nginx, build-app]
+    permissions:
+      id-token: write
+      contents: read
+    environment: ${{ github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Select this branch's templates
+        # config/<branch>/ holds the task definition templates for the
+        # environment that branch deploys to. Every branch carries all of
+        # them, but a build only registers its own, so a production build
+        # never touches dev or staging definitions. Branches with no entry
+        # here (main, test) register nothing.
+        #
+        # config/dev/task-definition-cron is deliberately not listed: dev
+        # runs no cron container. Add it here when it does.
+        id: templates
+        env:
+          BRANCH: ${{ needs.prepare-version.outputs.branch }}
+        run: |
+          case "$BRANCH" in
+            dev)        templates="config/dev/task-definition-app" ;;
+            staging)    templates="config/staging/task-definition.json" ;;
+            production) templates="config/production/task-definition-app.json config/production/task-definition-cron.json" ;;
+            *)          templates="" ;;
+          esac
+          echo "templates=${templates}" >> "$GITHUB_OUTPUT"
+          echo "Templates for ${BRANCH}: ${templates:-none}"
+
+      - name: Configure AWS credentials
+        if: steps.templates.outputs.templates != ''
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Register task definitions for this build
+        # Each template becomes a new revision of its existing family, with
+        # its images pinned to this build's tag and a "release" tag naming
+        # the build (see scripts/build-scripts/render-task-definition.py).
+        # Nothing is deployed: no service is pointed at the new revision.
+        if: steps.templates.outputs.templates != ''
+        env:
+          BRANCH: ${{ needs.prepare-version.outputs.branch }}
+          BUILD_TAG: ${{ needs.prepare-version.outputs.build_tag }}
+          TEMPLATES: ${{ steps.templates.outputs.templates }}
+        run: |
+          set -euo pipefail
+          rendered="$(mktemp)"
+          for template in $TEMPLATES; do
+            python3 scripts/build-scripts/render-task-definition.py "$template" "$BRANCH" "$BUILD_TAG" > "$rendered"
+            arn=$(aws ecs register-task-definition \
+              --cli-input-json "file://${rendered}" \
+              --query 'taskDefinition.taskDefinitionArn' \
+              --output text)
+            echo "Registered ${arn} from ${template}"
+            echo "- \`${arn##*/}\` from \`${template}\` (images at \`${BUILD_TAG}\`)" >> "$GITHUB_STEP_SUMMARY"
           done
 
   push-bump:
