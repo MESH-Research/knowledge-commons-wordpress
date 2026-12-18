@@ -4,7 +4,7 @@
 ARG BASE_IMAGE=base
 
 # FROM php:8.5.12-fpm-alpine3.24 AS base
-FROM php:8.6.1-fpm-alpine3.24 AS base
+FROM php:8.5.14-fpm-alpine3.24 AS base
 
 WORKDIR /app
 RUN chown -R www-data:www-data /app

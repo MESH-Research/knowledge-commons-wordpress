@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9e90b0c2a29018deabdee9e17a686303",
+    "content-hash": "b585fa7b13882212775d5be8cd74dde9",
     "packages": [
         {
             "name": "bashkarev/email",
@@ -9102,7 +9102,7 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.6.1"
+        "php": "^8.5.14"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"
