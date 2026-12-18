@@ -85,7 +85,7 @@
     }
   ],
   "require": {
-    "php": "^8.5.13",
+    "php": "^8.6.1",
     "composer/installers": "^2.2",
     "vlucas/phpdotenv": "^5.5",
     "oscarotero/env": "^2.1",
