@@ -1,0 +1,12 @@
+{
+    "require": {
+        "illuminate/view": "13.35.0",
+        "jenssegers/blade": "^1.2"
+
+    },
+    "config": {
+        "allow-plugins": {
+            "kylekatarnls/update-helper": true
+        }
+    }
+}
