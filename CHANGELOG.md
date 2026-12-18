@@ -1,3 +1,33 @@
+## v2.0.0 (2026-12-18)
+
+### BREAKING CHANGE
+
+- Sites that use the Awesome Footnotes functionality will have to use WordPress's native footnote capacity instead
+
+### Feat
+
+- **linkedopenprofiles**: upgrade lop
+- **learningspaces**: remove learningspaces theme
+- **hc-footer**: hide network footer on STEMEd+ sites
+- **domain-mapping**: add cdm plugin
+- **build**: install branch-specific extra composer plugins, Prime Mover on dev
+- **awesome-footnotes**: remove awesome footnotes from the platform
+- **version**: report PHP version and ECS service name from /.version.php
+
+### Fix
+
+- **bp-rbe**: add build for reply-by-email system
+- **trigger**: trigger a rebuild of the image
+- **extra-plugins**: update composer lock file to include extra-plugins
+- **mu-plugins**: move Event Organiser dates guard to a must-use plugin
+- **hc-custom**: guard Event Organiser occurrence cache against events with no dates
+- **ci**: derive non-main build versions from release tags, not VERSION
+- **docker**: install PECL extensions from pinned sources, not pecl.php.net
+- **nginx**: raise fastcgi_buffer_size so large PHP response headers fit
+- **php-fpm**: keep the container environment in workers (clear_env = no)
+- **docker**: build PHP extensions for the Alpine-packaged php85 base image
+- **php**: correct image name
+
 ## v1.7.2 (2026-10-29)
 
 ### Fix
