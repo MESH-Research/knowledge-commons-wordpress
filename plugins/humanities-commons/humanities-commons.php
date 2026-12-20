@@ -37,6 +37,7 @@ require_once ( dirname( __FILE__ ) . '/frontend-filters.php' );
 require_once ( dirname( __FILE__ ) . '/plugin-hooks.php' );
 require_once ( dirname( __FILE__ ) . '/buddypress.php' );
 require_once ( dirname( __FILE__ ) . '/network-group-scope.php' );
+require_once ( dirname( __FILE__ ) . '/network-group-urls.php' );
 require_once ( dirname( __FILE__ ) . '/cloudfront.php' );
 require_once ( dirname( __FILE__ ) . '/class-kc-ptc-command.php' );
 require_once ( dirname( __FILE__ ) . '/class-kc-command.php' );
@@ -978,7 +979,10 @@ class Humanities_Commons {
 	}
 
 	/**
-	 * Set the group permalink to contain the proper network.
+	 * Set the groups directory permalink to contain the proper network.
+	 *
+	 * Legacy filter for the pre-BuddyPress 12 bp_get_groups_directory_permalink()
+	 * wrapper; the live hook is bp_get_groups_directory_url in network-group-urls.php.
 	 *
 	 * @since HCommons
 	 *
@@ -986,30 +990,14 @@ class Humanities_Commons {
 	 * @return string $group_permalink Modified url.
 	 */
 	public function hcommons_set_groups_directory_permalink( $group_permalink ) {
-		global $groups_template;
-
-		if ( ! empty( $groups_template->group ) ) {
-			$group_id = bp_get_group_id();
-			$group_society_id = bp_groups_get_group_type( $group_id );
-
-			if ( $group_society_id === self::$society_id ) {
-				return $group_permalink;
-			}
-
-			global $wpdb;
-			$row = $wpdb->get_row( $wpdb->prepare( "SELECT site_id FROM $wpdb->sitemeta WHERE meta_key = '%s' AND meta_value = '%s'", 'society_id', $group_society_id ) );
-			if ( is_object( $row ) ) {
-				$society_network = get_network( $row->site_id );
-				$scheme = ( is_ssl() ) ? 'https://' : 'http://';
-				$group_permalink = trailingslashit( $scheme . $society_network->domain . $society_network->path . bp_get_groups_root_slug() );
-			}
-		}
-
-		return $group_permalink;
+		return hcommons_network_groups_directory_url( $group_permalink );
 	}
 
 	/**
 	 * Set a given group permalink to contain the proper network.
+	 *
+	 * Legacy filter for the pre-BuddyPress 12 bp_get_group_permalink() wrapper;
+	 * the live hook is bp_get_group_url in network-group-urls.php.
 	 *
 	 * @since HCommons
 	 *
@@ -1018,18 +1006,10 @@ class Humanities_Commons {
 	 * @return string $group_permalink Modified url.
 	 */
 	public function hcommons_set_group_permalink( $group_permalink, $group ) {
-
-		$group_id = $group->id;
-		$group_society_id = bp_groups_get_group_type( $group_id );
-
-		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT site_id FROM $wpdb->sitemeta WHERE meta_key = '%s' AND meta_value = '%s'", 'society_id', $group_society_id ) );
-		if ( is_object( $row ) ) {
-			$society_network = get_network( $row->site_id );
-			$scheme = ( is_ssl() ) ? 'https://' : 'http://';
-			$group_permalink = trailingslashit( $scheme . $society_network->domain . $society_network->path . bp_get_groups_root_slug() . '/' . $group->slug );
+		if ( empty( $group->id ) ) {
+			return $group_permalink;
 		}
-		return $group_permalink;
+		return hcommons_rewrite_url_for_group_network( $group_permalink, $group->id );
 	}
 
 	/**
