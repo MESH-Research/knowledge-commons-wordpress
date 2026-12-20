@@ -571,10 +571,16 @@ class Humanities_Commons {
 			return $args;
 		}
 
-		// Every remaining scope — including 'personal' (My Groups) and the hc
-		// network, which both used to bypass the restriction — is limited to
-		// the current network's groups.
-		return hcommons_apply_network_group_scope( $args, self::$society_id );
+		// Society networks are limited to their own groups for every remaining
+		// scope, including 'personal' (My Groups); the hub lists groups from
+		// every network. While ElasticPress indexes this network's groups the
+		// hub must stay restricted to its own, or its index ingests every
+		// network.
+		return hcommons_apply_network_group_scope(
+			$args,
+			self::$society_id,
+			self::backtrace_contains( 'class', 'EP_BP_API' )
+		);
 	}
 
 	/**
