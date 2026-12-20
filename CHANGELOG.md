@@ -1,3 +1,9 @@
+## v2.0.2 (2026-12-20)
+
+### Fix
+
+- **groups**: list groups from every network on the hub directory (#200)
+
 ## v2.0.1 (2026-12-20)
 
 ### Fix
