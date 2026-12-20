@@ -2,10 +2,11 @@
 /**
  * Tests for network scoping of BuddyPress groups.
  *
- * These lock in the invariant that a network's groups directory only ever
- * counts and lists groups belonging to that network: the "All Groups" count,
- * the "My Groups" count, and every directory scope (including 'personal')
- * must be restricted to the current network's group type.
+ * These lock in the directory policy: a society network's groups directory
+ * only ever counts and lists groups belonging to that network (the "All
+ * Groups" count, the "My Groups" count, and every directory scope including
+ * 'personal'), while the hub network (hc) lists and counts groups from every
+ * network so it acts as the install-wide directory.
  */
 
 use PHPUnit\Framework\TestCase;
@@ -48,10 +49,72 @@ class NetworkGroupScopeTest extends TestCase {
 	}
 
 	/**
-	 * The hc network gets no special treatment: its directory queries are
-	 * restricted to hc groups like any other network.
+	 * The hub network is the install-wide directory: its default scope carries
+	 * no group type restriction so groups from every network are listed.
 	 */
-	public function test_hc_default_scope_is_restricted_to_hc_groups() {
+	public function test_hub_default_scope_lists_groups_from_all_networks() {
+		$args = hcommons_apply_network_group_scope(
+			array( 'scope' => '' ),
+			'hc'
+		);
+
+		$this->assertSame( '', $args['group_type'] );
+	}
+
+	/**
+	 * The hub stays install-wide for the 'all' and 'personal' scopes too, and
+	 * clears any type restriction a caller passed in, so first load, the
+	 * directory tabs and AJAX pagination all agree.
+	 */
+	public function test_hub_all_and_personal_scopes_list_groups_from_all_networks() {
+		foreach ( array( 'all', 'personal' ) as $scope ) {
+			$args = hcommons_apply_network_group_scope(
+				array(
+					'scope'      => $scope,
+					'group_type' => 'hc',
+				),
+				'hc'
+			);
+
+			$this->assertSame( '', $args['group_type'], "scope: $scope" );
+		}
+	}
+
+	/**
+	 * When the hub's own search index is being built, the query must stay
+	 * restricted to hub groups so the index does not ingest every network.
+	 */
+	public function test_hub_index_build_is_restricted_to_hub_groups() {
+		$args = hcommons_apply_network_group_scope(
+			array( 'scope' => '' ),
+			'hc',
+			true
+		);
+
+		$this->assertSame( 'hc', $args['group_type'] );
+	}
+
+	/**
+	 * Society networks are unaffected by the index-build flag: they are
+	 * restricted to their own groups either way.
+	 */
+	public function test_society_index_build_is_restricted_to_network_group_type() {
+		$args = hcommons_apply_network_group_scope(
+			array( 'scope' => '' ),
+			'mla',
+			true
+		);
+
+		$this->assertSame( 'mla', $args['group_type'] );
+	}
+
+	/**
+	 * The invite-anyone restriction still applies on the hub for regular users.
+	 */
+	public function test_hub_invite_anyone_user_page_shows_only_hc_groups() {
+		$GLOBALS['_mock_bp_is_user'] = true;
+		$_SERVER['REQUEST_URI']      = '/members/martin/invite-anyone/';
+
 		$args = hcommons_apply_network_group_scope(
 			array( 'scope' => '' ),
 			'hc'
@@ -147,7 +210,42 @@ class NetworkGroupScopeTest extends TestCase {
 		$this->assertSame( 1982, hcommons_network_total_group_count( 1982 ) );
 	}
 
+	/**
+	 * On the hub the install-wide count is the right number, so it passes
+	 * through rather than being replaced by a hub-only count.
+	 */
+	public function test_total_group_count_on_hub_is_install_wide() {
+		Humanities_Commons::$society_id = 'hc';
+
+		$GLOBALS['_mock_bp_groups_group_get'] = function ( $args ) {
+			return array(
+				'groups' => array(),
+				'total'  => 42,
+			);
+		};
+
+		$this->assertSame( 1982, hcommons_network_total_group_count( 1982 ) );
+	}
+
 	/* ---- "My Groups" count ---------------------------------------------- */
+
+	/**
+	 * On the hub a user's install-wide group count passes through, matching
+	 * the install-wide My Groups list shown there.
+	 */
+	public function test_user_group_count_on_hub_is_install_wide() {
+		Humanities_Commons::$society_id    = 'hc';
+		$GLOBALS['_mock_loggedin_user_id'] = 5;
+
+		$GLOBALS['_mock_bp_groups_group_get'] = function ( $args ) {
+			return array(
+				'groups' => array(),
+				'total'  => 7,
+			);
+		};
+
+		$this->assertSame( 11, hcommons_network_total_group_count_for_user( 11, 5 ) );
+	}
 
 	/**
 	 * A user's group count only includes their groups on the current network.
