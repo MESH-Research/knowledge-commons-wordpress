@@ -1,3 +1,9 @@
+## v2.0.1 (2026-12-20)
+
+### Fix
+
+- **groups**: rewrite group URLs via bp_get_group_url for BuddyPress 14 (#198)
+
 ## v2.0.0 (2026-12-18)
 
 ### BREAKING CHANGE
