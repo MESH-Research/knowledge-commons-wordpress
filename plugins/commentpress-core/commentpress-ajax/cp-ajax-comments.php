@@ -724,12 +724,14 @@ function cpajax_get_children( $comment_id ) {
 	global $wpdb;
 
 	// Construct query for comment children.
-	$query = "
-	SELECT *
-	FROM $wpdb->comments
-	WHERE comment_parent = '$comment_id'
-	ORDER BY comment_date ASC
-	";
+    // note that previously this interpolated
+	$query = $wpdb->prepare(
+		"SELECT *
+		FROM $wpdb->comments
+		WHERE comment_parent = %d
+		ORDER BY comment_date ASC",
+		$comment_id
+	);
 
 	// --<
 	return $wpdb->get_results( $query );
