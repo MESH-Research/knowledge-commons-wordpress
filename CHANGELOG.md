@@ -1,3 +1,13 @@
+## v2.1.0 (2026-12-29)
+
+### Feat
+
+- **deploy**: render task definition templates pinned to a build
+
+### Fix
+
+- **hc-custom**: gate profile attachment deletion on ownership and stored path (#202)
+
 ## v2.0.3 (2026-12-29)
 
 ### Fix
