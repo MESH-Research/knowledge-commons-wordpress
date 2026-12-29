@@ -1,3 +1,9 @@
+## v2.0.3 (2026-12-29)
+
+### Fix
+
+- **commentpress**: bind the comment ID in the comment children lookup
+
 ## v2.0.2 (2026-12-20)
 
 ### Fix
